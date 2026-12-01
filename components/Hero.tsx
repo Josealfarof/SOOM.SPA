@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import SearchBar from "@/components/SearchBar";
 
 export default function Hero() {
   const heroRef = useRef<HTMLElement>(null);
@@ -149,9 +150,21 @@ export default function Hero() {
           vuelves a conectar contigo misma.
         </p>
 
+        {/* Search */}
+        <div
+          className="mt-10 flex justify-center w-full"
+          style={{
+            animation: "revealUp 1s cubic-bezier(0.22, 1, 0.36, 1) forwards",
+            animationDelay: "1.1s",
+            opacity: 0,
+          }}
+        >
+          <SearchBar />
+        </div>
+
         {/* CTAs */}
         <div
-          className="mt-12 flex flex-col sm:flex-row items-center gap-4"
+          className="mt-10 flex flex-col sm:flex-row items-center gap-4"
           style={{
             animation: "revealUp 1s cubic-bezier(0.22, 1, 0.36, 1) forwards",
             animationDelay: "1.2s",

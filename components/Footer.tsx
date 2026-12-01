@@ -13,8 +13,8 @@ export default function Footer() {
     ],
     Info: [
       { label: "Nuestra historia", href: "#brand-story" },
-      { label: "Ingredientes", href: "#" },
-      { label: "Guía de rutina", href: "#" },
+      { label: "Ingredientes", href: "/ingredientes" },
+      { label: "Guía de rutina", href: "/guia-rutina" },
       { label: "FAQ", href: "#" },
     ],
     Contacto: [

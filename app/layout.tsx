@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Raleway } from "next/font/google";
+import SocialFloat from "@/components/SocialFloat";
+import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -39,7 +41,12 @@ export default function RootLayout({
       lang="es"
       className={`${cormorant.variable} ${raleway.variable}`}
     >
-      <body className="grain-overlay min-h-screen">{children}</body>
+      <body className="grain-overlay min-h-screen">
+        <CartProvider>
+          {children}
+          <SocialFloat />
+        </CartProvider>
+      </body>
     </html>
   );
 }

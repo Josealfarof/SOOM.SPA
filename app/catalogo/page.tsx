@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import PageHeader from "@/components/PageHeader";
 import ProductCard from "@/components/ProductCard";
 import {
   products,
@@ -17,11 +19,36 @@ import {
 import ProductModal from "@/components/ProductModal";
 
 export default function CatalogoPage() {
+  return (
+    <Suspense fallback={null}>
+      <CatalogoContent />
+    </Suspense>
+  );
+}
+
+function CatalogoContent() {
+  const searchParams = useSearchParams();
   const [activeCategory, setActiveCategory] = useState<ProductCategory>("Todos");
   const [activeTipoPiel, setActiveTipoPiel] = useState<TipoPielFilter>("Todas");
   const [activeConcern, setActiveConcern] = useState<ConcernFilter>("Todos");
   const [sortBy, setSortBy] = useState<"default" | "brand-az" | "brand-za" | "price-asc" | "price-desc">("default");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+
+  // Open a product directly when arriving from the search bar (?producto=<id>)
+  useEffect(() => {
+    const id = searchParams.get("producto");
+    if (!id) return;
+    const found = products.find((p) => p.id === Number(id));
+    if (found) setSelectedProduct(found);
+  }, [searchParams]);
+
+  // Apply the skin type filter when arriving from "Conoce tu Piel" (?tipoPiel=<valor>)
+  useEffect(() => {
+    const tipoPiel = searchParams.get("tipoPiel");
+    if (tipoPiel && (tipoPielOptions as readonly string[]).includes(tipoPiel)) {
+      setActiveTipoPiel(tipoPiel as TipoPielFilter);
+    }
+  }, [searchParams]);
 
   const filtered = products
     .filter((p) => activeCategory === "Todos" || p.category === activeCategory)
@@ -58,97 +85,17 @@ export default function CatalogoPage() {
     <>
       <Navbar />
 
-      {/* Page header */}
-      <header
-        style={{
-          background: "var(--sage-dark)",
-          paddingTop: "140px",
-          paddingBottom: "80px",
-          position: "relative",
-          overflow: "hidden",
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            fontFamily: "var(--font-display), serif",
-            fontSize: "clamp(160px, 30vw, 400px)",
-            fontWeight: 300,
-            color: "rgba(255,255,255,0.025)",
-            right: "5%",
-            top: "50%",
-            transform: "translateY(-50%)",
-            userSelect: "none",
-            pointerEvents: "none",
-            lineHeight: 1,
-          }}
-        >
-          숨
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: "2px",
-            background: "linear-gradient(90deg, rgba(255,255,255,0.1), rgba(255,255,255,0.35), rgba(255,255,255,0.1))",
-          }}
-        />
-
-        <div
-          style={{
-            maxWidth: "1200px",
-            margin: "0 auto",
-            padding: "0 40px",
-            position: "relative",
-            zIndex: 1,
-          }}
-        >
-          <div className="flex items-center gap-4 mb-6">
-            <span
-              style={{ width: "32px", height: "1px", background: "var(--blush)", display: "block" }}
-            />
-            <span
-              style={{
-                fontSize: "0.65rem",
-                letterSpacing: "0.3em",
-                textTransform: "uppercase",
-                color: "var(--blush)",
-                fontWeight: 500,
-              }}
-            >
-              East Asian Skincare
-            </span>
-          </div>
-          <h1
-            style={{
-              fontFamily: "var(--font-display), 'Cormorant Garamond', serif",
-              fontSize: "clamp(48px, 8vw, 100px)",
-              fontWeight: 300,
-              color: "white",
-              lineHeight: 1.02,
-              letterSpacing: "-0.02em",
-            }}
-          >
+      <PageHeader
+        eyebrow="East Asian Skincare"
+        title={
+          <>
             Catálogo
             <br />
             <em style={{ fontStyle: "italic", color: "var(--blush)" }}>SOOM 숨</em>
-          </h1>
-          <p
-            style={{
-              color: "rgba(255,255,255,0.45)",
-              marginTop: "20px",
-              fontSize: "0.9rem",
-              fontWeight: 300,
-              maxWidth: "400px",
-              lineHeight: 1.8,
-            }}
-          >
-            {filtered.length} producto{filtered.length !== 1 ? "s" : ""} de la mejor belleza asiática
-          </p>
-        </div>
-      </header>
+          </>
+        }
+        description={`${filtered.length} producto${filtered.length !== 1 ? "s" : ""} de la mejor belleza asiática`}
+      />
 
       {/* Filters + products */}
       <main style={{ background: "var(--cream)", minHeight: "60vh" }}>
