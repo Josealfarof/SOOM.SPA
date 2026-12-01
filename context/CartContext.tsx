@@ -12,20 +12,30 @@ import {
 import { Product } from "@/lib/products";
 
 export interface CartItem {
-  id: number;
+  /** Product SKU. */
+  sku: string;
+  /** Variant id when the product has variants; undefined otherwise. */
+  variantId?: string;
+  variantName?: string;
   name: string;
   brand: string;
   price: number;
   image: string;
   qty: number;
+  /** Stock cap at the moment it was added/last synced (used to clamp qty). */
+  stock: number;
+}
+
+function cartKey(sku: string, variantId?: string) {
+  return variantId ? `${sku}::${variantId}` : sku;
 }
 
 interface CartContextValue {
   items: CartItem[];
-  addItem: (product: Product, qty?: number) => void;
+  addItem: (product: Product, qty?: number, variantId?: string) => void;
   addItems: (productsToAdd: Product[]) => void;
-  removeItem: (id: number) => void;
-  setQty: (id: number, qty: number) => void;
+  removeItem: (sku: string, variantId?: string) => void;
+  setQty: (sku: string, qty: number, variantId?: string) => void;
   clear: () => void;
   count: number;
   total: number;
@@ -34,15 +44,43 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "soom_cart";
 
-function toCartItem(product: Product, qty: number): CartItem {
+function stockFor(product: Product, variantId?: string): number {
+  if (variantId && product.variants) {
+    const v = product.variants.find((v) => v.id === variantId);
+    if (v) return v.stock;
+  }
+  return product.stock ?? Infinity;
+}
+
+function toCartItem(product: Product, qty: number, variantId?: string): CartItem {
+  const stock = stockFor(product, variantId);
+  const variant = variantId
+    ? product.variants?.find((v) => v.id === variantId)
+    : undefined;
   return {
-    id: product.id,
+    sku: product.sku,
+    variantId,
+    variantName: variant?.name,
     name: product.name,
     brand: product.brand,
     price: product.price ?? 0,
     image: product.images[0] ?? "",
-    qty,
+    qty: Math.max(1, Math.min(qty, stock > 0 ? stock : qty)),
+    stock,
   };
+}
+
+// Items persisted under the old numeric-id scheme are no longer valid
+// (SKUs are strings). Drop anything that doesn't look like our current
+// shape instead of crashing the cart.
+function isValidPersistedItem(item: unknown): item is CartItem {
+  return (
+    !!item &&
+    typeof item === "object" &&
+    typeof (item as CartItem).sku === "string" &&
+    typeof (item as CartItem).price === "number" &&
+    typeof (item as CartItem).qty === "number"
+  );
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -55,8 +93,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (raw) setItems(JSON.parse(raw));
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setItems(parsed.filter(isValidPersistedItem));
+        }
+      }
     } catch {
       // ignore corrupted storage
     }
@@ -73,15 +116,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [items, hydrated]);
 
-  const addItem = useCallback((product: Product, qty = 1) => {
+  const addItem = useCallback((product: Product, qty = 1, variantId?: string) => {
     setItems((prev) => {
-      const existing = prev.find((i) => i.id === product.id);
+      const key = cartKey(product.sku, variantId);
+      const existing = prev.find((i) => cartKey(i.sku, i.variantId) === key);
+      const stock = stockFor(product, variantId);
       if (existing) {
+        const nextQty = Math.min(existing.qty + qty, stock > 0 ? stock : existing.qty + qty);
         return prev.map((i) =>
-          i.id === product.id ? { ...i, qty: i.qty + qty } : i
+          cartKey(i.sku, i.variantId) === key ? { ...i, qty: nextQty, stock } : i
         );
       }
-      return [...prev, toCartItem(product, qty)];
+      return [...prev, toCartItem(product, qty, variantId)];
     });
   }, []);
 
@@ -89,9 +135,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((prev) => {
       const next = [...prev];
       for (const product of productsToAdd) {
-        const idx = next.findIndex((i) => i.id === product.id);
+        const key = cartKey(product.sku);
+        const idx = next.findIndex((i) => cartKey(i.sku, i.variantId) === key);
+        const stock = stockFor(product);
         if (idx >= 0) {
-          next[idx] = { ...next[idx], qty: next[idx].qty + 1 };
+          const nextQty = Math.min(next[idx].qty + 1, stock > 0 ? stock : next[idx].qty + 1);
+          next[idx] = { ...next[idx], qty: nextQty, stock };
         } else {
           next.push(toCartItem(product, 1));
         }
@@ -100,15 +149,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const removeItem = useCallback((id: number) => {
-    setItems((prev) => prev.filter((i) => i.id !== id));
+  const removeItem = useCallback((sku: string, variantId?: string) => {
+    const key = cartKey(sku, variantId);
+    setItems((prev) => prev.filter((i) => cartKey(i.sku, i.variantId) !== key));
   }, []);
 
-  const setQty = useCallback((id: number, qty: number) => {
+  const setQty = useCallback((sku: string, qty: number, variantId?: string) => {
+    const key = cartKey(sku, variantId);
     setItems((prev) =>
       qty <= 0
-        ? prev.filter((i) => i.id !== id)
-        : prev.map((i) => (i.id === id ? { ...i, qty } : i))
+        ? prev.filter((i) => cartKey(i.sku, i.variantId) !== key)
+        : prev.map((i) =>
+            cartKey(i.sku, i.variantId) === key
+              ? { ...i, qty: i.stock > 0 ? Math.min(qty, i.stock) : qty }
+              : i
+          )
     );
   }, []);
 

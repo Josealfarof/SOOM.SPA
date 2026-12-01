@@ -1,13 +1,10 @@
-import { Product, ProductCategory, products } from "./products";
+import { Product } from "./products";
 
 export const routineSkinTypes = ["Seca", "Grasa", "Sensible", "Madura"] as const;
 export type RoutineSkinType = (typeof routineSkinTypes)[number];
 
 export interface RoutineStepDef {
-  key: Extract<
-    ProductCategory,
-    "Limpiadores" | "Tónicos" | "Sueros" | "Hidratantes" | "Protección Solar"
-  >;
+  key: "Limpiadores" | "Tónicos" | "Sueros" | "Hidratantes" | "Protección Solar";
   label: string;
 }
 
@@ -33,13 +30,17 @@ function pickBest(list: Product[]): Product {
 }
 
 // Best product for a given skin type + routine step, preferring an exact
-// skin-type match, then a "Todo tipo" product, then any product in the
-// category (some steps, like Tónicos, only have one item in the catalog).
+// skin-type match, then a "Todo tipo" product, then any in-stock product in
+// the category (some steps, like Tónicos, only have one item in the
+// catalog). Out-of-stock products are skipped so the routine stays usable.
 export function pickRoutineProduct(
+  products: Product[],
   skin: RoutineSkinType,
   categoryKey: RoutineStepDef["key"]
 ): Product | null {
-  const inCategory = products.filter((p) => p.category === categoryKey);
+  const inCategory = products.filter(
+    (p) => p.category === categoryKey && (p.stock ?? 0) > 0
+  );
   if (inCategory.length === 0) return null;
 
   const exact = inCategory.filter(
@@ -58,9 +59,11 @@ export interface RoutineRow {
   products: (Product | null)[]; // aligned with routineSteps
 }
 
-export function buildRoutineTable(): RoutineRow[] {
+export function buildRoutineTable(products: Product[]): RoutineRow[] {
   return routineSkinTypes.map((skin) => ({
     skin,
-    products: routineSteps.map((step) => pickRoutineProduct(skin, step.key)),
+    products: routineSteps.map((step) =>
+      pickRoutineProduct(products, skin, step.key)
+    ),
   }));
 }

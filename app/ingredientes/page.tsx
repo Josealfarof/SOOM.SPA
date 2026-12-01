@@ -4,10 +4,14 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHeader from "@/components/PageHeader";
+import { CatalogSkeletonGrid, CatalogError } from "@/components/CatalogState";
 import { imgSrc } from "@/lib/products";
+import { useCatalog } from "@/lib/catalog";
 import { ingredients, productsForIngredient } from "@/lib/ingredients";
+import ImagePlaceholder from "@/components/ImagePlaceholder";
 
 export default function IngredientesPage() {
+  const { products, loading, error, reload } = useCatalog();
   return (
     <>
       <Navbar />
@@ -26,9 +30,14 @@ export default function IngredientesPage() {
 
       <main style={{ background: "var(--cream)" }}>
         <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "70px 40px 110px" }}>
+          {loading ? (
+            <CatalogSkeletonGrid count={4} />
+          ) : error ? (
+            <CatalogError message={error} onRetry={reload} />
+          ) : (
           <div className="flex flex-col" style={{ gap: "90px" }}>
             {ingredients.map((ingredient, i) => {
-              const related = productsForIngredient(ingredient, 4);
+              const related = productsForIngredient(products, ingredient, 4);
               const heroImage = related[0]?.images[0];
               const reversed = i % 2 === 1;
 
@@ -57,6 +66,8 @@ export default function IngredientesPage() {
                       <img
                         src={imgSrc(heroImage)}
                         alt={ingredient.name}
+                        loading="lazy"
+                        decoding="async"
                         style={{
                           position: "absolute",
                           inset: 0,
@@ -160,8 +171,8 @@ export default function IngredientesPage() {
                         <div className="flex flex-wrap gap-2">
                           {related.map((product) => (
                             <Link
-                              key={product.id}
-                              href={`/catalogo?producto=${product.id}`}
+                              key={product.sku}
+                              href={`/catalogo?producto=${product.sku}`}
                               className="flex items-center gap-2"
                               style={{
                                 border: "1px solid var(--parchment)",
@@ -171,11 +182,17 @@ export default function IngredientesPage() {
                               }}
                             >
                               <span style={{ width: "26px", height: "26px", flexShrink: 0, overflow: "hidden", background: "var(--cream)" }}>
-                                <img
-                                  src={imgSrc(product.images[0])}
-                                  alt=""
-                                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                                />
+                                {product.images[0] ? (
+                                  <img
+                                    src={imgSrc(product.images[0])}
+                                    alt=""
+                                    loading="lazy"
+                                    decoding="async"
+                                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                                  />
+                                ) : (
+                                  <ImagePlaceholder compact aspectRatio="1/1" />
+                                )}
                               </span>
                               <span style={{ fontSize: "0.68rem", color: "var(--bark)", maxWidth: "160px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                 {product.brand} · {product.name}
@@ -190,6 +207,7 @@ export default function IngredientesPage() {
               );
             })}
           </div>
+          )}
 
           {/* Bottom note */}
           <div className="text-center mt-24 flex flex-col items-center gap-4">

@@ -6,16 +6,16 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHeader from "@/components/PageHeader";
 import ProductCard from "@/components/ProductCard";
+import { CatalogSkeletonGrid, CatalogError } from "@/components/CatalogState";
 import {
-  products,
-  categories,
+  getCategoryOptions,
   tipoPielOptions,
   concernOptions,
-  ProductCategory,
   TipoPielFilter,
   ConcernFilter,
   Product,
 } from "@/lib/products";
+import { useCatalog } from "@/lib/catalog";
 import ProductModal from "@/components/ProductModal";
 
 export default function CatalogoPage() {
@@ -28,24 +28,32 @@ export default function CatalogoPage() {
 
 function CatalogoContent() {
   const searchParams = useSearchParams();
-  const [activeCategory, setActiveCategory] = useState<ProductCategory>("Todos");
+  const { products, loading, error, reload } = useCatalog();
+  const [activeCategory, setActiveCategory] = useState<string>("Todos");
   const [activeTipoPiel, setActiveTipoPiel] = useState<TipoPielFilter>("Todas");
   const [activeConcern, setActiveConcern] = useState<ConcernFilter>("Todos");
   const [sortBy, setSortBy] = useState<"default" | "brand-az" | "brand-za" | "price-asc" | "price-desc">("default");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-  // Open a product directly when arriving from the search bar (?producto=<id>)
+  const PAGE_SIZE = 24;
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  const categories = getCategoryOptions(products);
+
+  // Open a product directly when arriving from the search bar (?producto=<sku>)
   useEffect(() => {
-    const id = searchParams.get("producto");
-    if (!id) return;
-    const found = products.find((p) => p.id === Number(id));
+    const sku = searchParams.get("producto");
+    if (!sku || products.length === 0) return;
+    const found = products.find((p) => p.sku === sku);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (found) setSelectedProduct(found);
-  }, [searchParams]);
+  }, [searchParams, products]);
 
   // Apply the skin type filter when arriving from "Conoce tu Piel" (?tipoPiel=<valor>)
   useEffect(() => {
     const tipoPiel = searchParams.get("tipoPiel");
     if (tipoPiel && (tipoPielOptions as readonly string[]).includes(tipoPiel)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setActiveTipoPiel(tipoPiel as TipoPielFilter);
     }
   }, [searchParams]);
@@ -68,8 +76,21 @@ function CatalogoContent() {
       if (sortBy === "brand-za") return b.brand.localeCompare(a.brand);
       if (sortBy === "price-asc") return (a.price ?? 0) - (b.price ?? 0);
       if (sortBy === "price-desc") return (b.price ?? 0) - (a.price ?? 0);
-      return a.id - b.id;
+      // Default: products with a photo AND in stock first, then the rest.
+      // Stable within each group, sorted by name.
+      const rankOf = (p: Product) => ((p.images.length > 0 && (p.stock ?? 0) > 0) ? 0 : 1);
+      const rankDiff = rankOf(a) - rankOf(b);
+      if (rankDiff !== 0) return rankDiff;
+      return a.name.localeCompare(b.name);
     });
+
+  // Reset pagination whenever the visible set changes under the user.
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [activeCategory, activeTipoPiel, activeConcern, sortBy, products.length]);
+
+  const visible = filtered.slice(0, visibleCount);
+  const hasMore = visibleCount < filtered.length;
 
   const filterLabelStyle: React.CSSProperties = {
     fontSize: "0.58rem",
@@ -94,7 +115,11 @@ function CatalogoContent() {
             <em style={{ fontStyle: "italic", color: "var(--blush)" }}>SOOM 숨</em>
           </>
         }
-        description={`${filtered.length} producto${filtered.length !== 1 ? "s" : ""} de la mejor belleza asiática`}
+        description={
+          loading
+            ? "Cargando catálogo…"
+            : `${filtered.length} producto${filtered.length !== 1 ? "s" : ""} de la mejor belleza asiática`
+        }
       />
 
       {/* Filters + products */}
@@ -225,7 +250,11 @@ function CatalogoContent() {
           </div>
 
           {/* Products grid */}
-          {filtered.length === 0 ? (
+          {loading ? (
+            <CatalogSkeletonGrid />
+          ) : error ? (
+            <CatalogError message={error} onRetry={reload} />
+          ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-4 py-24">
               <span
                 style={{
@@ -268,18 +297,40 @@ function CatalogoContent() {
                 gap: "28px",
               }}
             >
-              {filtered.map((product, i) => (
+              {visible.map((product, i) => (
                 <ProductCard
-                  key={product.id}
+                  key={product.sku}
                   product={product}
                   onClick={() => setSelectedProduct(product)}
                   style={{
                     animation: `revealUp 0.7s cubic-bezier(0.22,1,0.36,1) forwards`,
-                    animationDelay: `${i * 0.07}s`,
+                    animationDelay: `${(i % PAGE_SIZE) * 0.05}s`,
                     opacity: 0,
                   }}
                 />
               ))}
+            </div>
+          )}
+
+          {/* Ver más productos */}
+          {!loading && !error && hasMore && (
+            <div className="flex justify-center mt-12">
+              <button
+                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                style={{
+                  fontSize: "0.7rem",
+                  letterSpacing: "0.15em",
+                  textTransform: "uppercase",
+                  fontWeight: 600,
+                  color: "white",
+                  background: "var(--sage-dark)",
+                  border: "none",
+                  padding: "14px 32px",
+                  cursor: "pointer",
+                }}
+              >
+                Ver más productos ({filtered.length - visible.length} restantes)
+              </button>
             </div>
           )}
 

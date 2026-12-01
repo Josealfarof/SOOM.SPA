@@ -1,4 +1,4 @@
-import { Product, products } from "./products";
+import { Product } from "./products";
 
 export interface Ingredient {
   slug: string;
@@ -112,11 +112,15 @@ export const ingredients: Ingredient[] = [
 function normalize(text: string): string {
   return text
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 }
 
-export function productsForIngredient(ingredient: Ingredient, limit = 4): Product[] {
+export function productsForIngredient(
+  products: Product[],
+  ingredient: Ingredient,
+  limit = 4
+): Product[] {
   const keywords = ingredient.keywords.map(normalize);
 
   return products

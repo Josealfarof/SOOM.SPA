@@ -1,0 +1,538 @@
+[
+ {
+  "site_id": 45,
+  "sku": "P0151",
+  "erp_name": "Centella Air- Plus SPF 50+ - Protector Solar Mineral",
+  "site_name": "Madagascar Centella Air-Fit Suncream Plus SPF50+ 50ml",
+  "site_price": 23900,
+  "erp_price": 24900.0
+ },
+ {
+  "site_id": 58,
+  "sku": "P0170",
+  "erp_name": "Hyalu Cica Silky Fit Sun Stick",
+  "site_name": "Sun Stick Centella",
+  "site_price": 19900,
+  "erp_price": 22900.0
+ },
+ {
+  "site_id": 47,
+  "sku": "P0145",
+  "erp_name": "Madagascar Centella -Mascarilla Facial 1 pieza",
+  "site_name": "Madagascar Centella Sheet Mask",
+  "site_price": 3500,
+  "erp_price": 3500.0
+ },
+ {
+  "site_id": 51,
+  "sku": "P0058",
+  "erp_name": "Set Calming Duo - Crema Centella + Pads",
+  "site_name": "Set Quick Calming Duo",
+  "site_price": 36900,
+  "erp_price": 38900.0
+ },
+ {
+  "site_id": 27,
+  "sku": "P0196",
+  "erp_name": "PDRN Collagen - Jabón Facial",
+  "site_name": "PDRN Collagen Gel Cleanser 100ml",
+  "site_price": 19900,
+  "erp_price": 19900.0
+ },
+ {
+  "site_id": 44,
+  "sku": "P0059",
+  "erp_name": "Daily Essential Kit - Rutina Antimanchas - Mini tallas 4pzs",
+  "site_name": "Daily Essential Travel Kit – 4 pzs",
+  "site_price": 31900,
+  "erp_price": 32900.0
+ },
+ {
+  "site_id": 60,
+  "sku": "P0073",
+  "erp_name": "AHA BHA PHA Acne Kit",
+  "site_name": "AHA BHA PHA 30 Days Miracle AC SOS Kit",
+  "site_price": 28900,
+  "erp_price": 28900.0
+ },
+ {
+  "site_id": 48,
+  "sku": "P0146",
+  "erp_name": "Toning Toner",
+  "site_name": "Madagascar Centella Toning Toner 210ml",
+  "site_price": 19900,
+  "erp_price": 23900.0
+ },
+ {
+  "site_id": 55,
+  "sku": "P0153",
+  "erp_name": "Centella Ampoule - 30ml",
+  "site_name": "Madagascar Centella Ampoule",
+  "site_price": 14900,
+  "erp_price": 13500.0
+ },
+ {
+  "site_id": 52,
+  "sku": "P0312",
+  "erp_name": "SKIN1004 Tea-Trica - Cover Patch - Parches para Acné 22 pzs",
+  "site_name": "Tea-Trica Cover Patch – 22 parches",
+  "site_price": 3500,
+  "erp_price": 4900.0
+ },
+ {
+  "site_id": 7,
+  "sku": "P0052",
+  "erp_name": "Heartleaf Cleansing Oil",
+  "site_name": "Heartleaf Pore Control Cleansing Oil 200ml",
+  "site_price": 30900,
+  "erp_price": 30900.0
+ },
+ {
+  "site_id": 41,
+  "sku": "P0069",
+  "erp_name": "Centella Double Cleansing Duo - Set doble Limpieza Facial",
+  "site_name": "Centella Double Cleansing Duo",
+  "site_price": 36900,
+  "erp_price": 39900.0
+ },
+ {
+  "site_id": 3,
+  "sku": "P0041",
+  "erp_name": "PDRN Hyaluronic Cream",
+  "site_name": "PDRN Hyaluronic Acid 100 Cream 60ml",
+  "site_price": 34900,
+  "erp_price": 36900.0
+ },
+ {
+  "site_id": 53,
+  "sku": "P0138",
+  "erp_name": "Tone Brightening Sun SPF50",
+  "site_name": "Tone Brightening Tone-Up SPF50+ 50ml",
+  "site_price": 23900,
+  "erp_price": 25900.0
+ },
+ {
+  "site_id": 59,
+  "sku": "P0169",
+  "erp_name": "Hyalu-Cica Water-Fit Sun Serum Twin Pack",
+  "site_name": "Madagascar Centella Hyalu-Cica Water-Fit Sun Serum",
+  "site_price": 19900,
+  "erp_price": 19900.0
+ },
+ {
+  "site_id": 23,
+  "sku": "P0195",
+  "erp_name": "Bean Essence Serum",
+  "site_name": "Bean Essence Sérum Exfoliante 50ml",
+  "site_price": 32000,
+  "erp_price": 36900.0
+ },
+ {
+  "site_id": 17,
+  "sku": "P0068",
+  "erp_name": "Zero Pore Pad 70 pzs",
+  "site_name": "Zero Pore Pad 2.0",
+  "site_price": 29900,
+  "erp_price": 33900.0
+ },
+ {
+  "site_id": 1,
+  "sku": "P0036",
+  "erp_name": "Heartleaf Cleansing Foam",
+  "site_name": "Heartleaf Quercetinol Cleansing Foam 150ml",
+  "site_price": 18900,
+  "erp_price": 19900.0
+ },
+ {
+  "site_id": 31,
+  "sku": "P0227",
+  "erp_name": "Bamboo Panthenol Cream",
+  "site_name": "Mighty Bamboo Panthenol Cream 100ml",
+  "site_price": 27900,
+  "erp_price": 27900.0
+ },
+ {
+  "site_id": 29,
+  "sku": "P0038",
+  "erp_name": "Pure Glow Essentials Set - Kit Mini Tallas - 5 pzs",
+  "site_name": "Pure Glow Essentials Set – 5 pzs",
+  "site_price": 29900,
+  "erp_price": 29900.0
+ },
+ {
+  "site_id": 36,
+  "sku": "P0238",
+  "erp_name": "Mugwort Mask",
+  "site_name": "Mugwort Calming Mask",
+  "site_price": 3000,
+  "erp_price": 3500.0
+ },
+ {
+  "site_id": 4,
+  "sku": "P0040",
+  "erp_name": "Peach Niacinamide Serum",
+  "site_name": "Peach 70% Niacinamide Serum 30ml",
+  "site_price": 29000,
+  "erp_price": 31900.0
+ },
+ {
+  "site_id": 42,
+  "sku": "P0167",
+  "erp_name": "Hyalu-Cica Sleeping Pack",
+  "site_name": "Centella Hyalu-Cica Sleeping Pack 100ml",
+  "site_price": 23900,
+  "erp_price": 24900.0
+ },
+ {
+  "site_id": 46,
+  "sku": "P0152",
+  "erp_name": "Centella Cream  - Mini Talla",
+  "site_name": "Madagascar Centella Cream 30ml – Mini Talla",
+  "site_price": 7500,
+  "erp_price": 8000.0
+ },
+ {
+  "site_id": 43,
+  "sku": "P0062",
+  "erp_name": "Centella Travel Kit - Set de Viaje Mini tallas",
+  "site_name": "Centella Travel Kit – Mini Tallas",
+  "site_price": 36900,
+  "erp_price": 36900.0
+ },
+ {
+  "site_id": 10,
+  "sku": "P0216",
+  "erp_name": "Barrier Cream 147",
+  "site_name": "147 Barrier Cream 50ml",
+  "site_price": 33000,
+  "erp_price": 34900.0
+ },
+ {
+  "site_id": 16,
+  "sku": "P0082",
+  "erp_name": "PDRN Pink Collagen Mask 1 pzs",
+  "site_name": "PDRN Pink Collagen Gel Mask",
+  "site_price": 6700,
+  "erp_price": 8500.0
+ },
+ {
+  "site_id": 25,
+  "sku": "P0199",
+  "erp_name": "Master Serum",
+  "site_name": "Master Serum 30ml",
+  "site_price": 24900,
+  "erp_price": 24900.0
+ },
+ {
+  "site_id": 30,
+  "sku": "P0201",
+  "erp_name": "Bean Cream - 50ml",
+  "site_name": "Bean Cream",
+  "site_price": 37980,
+  "erp_price": 37900.0
+ },
+ {
+  "site_id": 11,
+  "sku": "P0215",
+  "erp_name": "Relief Cream 345",
+  "site_name": "345 Relief Cream 50ml",
+  "site_price": 33000,
+  "erp_price": 34900.0
+ },
+ {
+  "site_id": 14,
+  "sku": "P0012",
+  "erp_name": "CER-100 Collagen Ceramide Coating Protein Treatment 100 ml",
+  "site_name": "CER-100 Collagen Ceramide Coating Hair Treatment",
+  "site_price": 12500,
+  "erp_price": 13990.0
+ },
+ {
+  "site_id": 40,
+  "sku": "P0150",
+  "erp_name": "Centella Cream",
+  "site_name": "Centella Cream 75ml",
+  "site_price": 24900,
+  "erp_price": 26900.0
+ },
+ {
+  "site_id": 24,
+  "sku": "P0198",
+  "erp_name": "Centella Cleasing Foam 150 ml",
+  "site_name": "Centella Cleansing Foam 150ml",
+  "site_price": 17500,
+  "erp_price": 19900.0
+ },
+ {
+  "site_id": 56,
+  "sku": "P0155",
+  "erp_name": "Centella Ampoule Foam",
+  "site_name": "Madagascar Centella Ampoule Foam",
+  "site_price": 16900,
+  "erp_price": 18900.0
+ },
+ {
+  "site_id": 35,
+  "sku": "P0051",
+  "erp_name": "Birch Juice Kit",
+  "site_name": "Birch Juice Trial Kit",
+  "site_price": 18900,
+  "erp_price": 19900.0
+ },
+ {
+  "site_id": 21,
+  "sku": "P0197",
+  "erp_name": "Bean Cleansing Oil",
+  "site_name": "Bean Cleansing Oil 100ml",
+  "site_price": 14990,
+  "erp_price": 14990.0
+ },
+ {
+  "site_id": 22,
+  "sku": "P0200",
+  "erp_name": "Bean Cleansing Oil - Aceite de limpieza",
+  "site_name": "Bean Cleansing Oil 195ml",
+  "site_price": 24900,
+  "erp_price": 27900.0
+ },
+ {
+  "site_id": 49,
+  "sku": "P0165",
+  "erp_name": "Poremizing Velvet Finish - Fotoprotector SPF50+",
+  "site_name": "Poremizing Velvet Finish SPF50+",
+  "site_price": 23900,
+  "erp_price": 24900.0
+ },
+ {
+  "site_id": 65,
+  "sku": "P0262",
+  "erp_name": "Reedle Shot 100 50 ml",
+  "site_name": "Reedle Shot 100",
+  "site_price": 30900,
+  "erp_price": 32900.0
+ },
+ {
+  "site_id": 66,
+  "sku": "P0266",
+  "erp_name": "Reedle Shot 300",
+  "site_name": "Reedle Shot 300 – 30ml",
+  "site_price": 27000,
+  "erp_price": 29900.0
+ },
+ {
+  "site_id": 6,
+  "sku": "P0045",
+  "erp_name": "Azelaic Acid 10 Hyaluron Redness Soothing Serum 30ml Verde",
+  "site_name": "Azelaic Acid 10 Hyaluron Redness Serum 30ml",
+  "site_price": 32900,
+  "erp_price": 34900.0
+ },
+ {
+  "site_id": 26,
+  "sku": "P0039",
+  "erp_name": "House Bean Special Line Set - 4 piezas",
+  "site_name": "House Bean Special Line Set – 4 pzs",
+  "site_price": 65000,
+  "erp_price": 65000.0
+ },
+ {
+  "site_id": 50,
+  "sku": "P0135",
+  "erp_name": "Retinol 0.2 % / Retinal 0.05% - Shot Ampoule 30 ml",
+  "site_name": "Retinol 0.2 + Retinal 0.05 Shot Ampoule 30ml",
+  "site_price": 24900,
+  "erp_price": 25900.0
+ },
+ {
+  "site_id": 57,
+  "sku": "P0156",
+  "erp_name": "Centella Light Cleansing Oil",
+  "site_name": "Madagascar Centella Light Cleansing Oil",
+  "site_price": 21900,
+  "erp_price": 24900.0
+ },
+ {
+  "site_id": 33,
+  "sku": "P0050",
+  "erp_name": "Wonder Releaf Centella Unscented Mini Kit 3 pz",
+  "site_name": "Wonder Releaf Centella Unscented Mini Kit",
+  "site_price": 20900,
+  "erp_price": 19900.0
+ },
+ {
+  "site_id": 8,
+  "sku": "P0048",
+  "erp_name": "Niacinamide 10 TXA 4 Serum rojo",
+  "site_name": "Niacinamide 10 TXA 4 Serum",
+  "site_price": 32900,
+  "erp_price": 34900.0
+ },
+ {
+  "site_id": 9,
+  "sku": "P0212",
+  "erp_name": "Vitamin C Boosting Serum - 30ml (café)",
+  "site_name": "Vitamin C Boosting Serum 30ml",
+  "site_price": 24900,
+  "erp_price": 29900.0
+ },
+ {
+  "site_id": 61,
+  "sku": "P0223",
+  "erp_name": "Bio Watery Sun Cream SPF50",
+  "site_name": "Bio Watery Sun Cream SPF50+ PA++++",
+  "site_price": 23900,
+  "erp_price": 23900.0
+ },
+ {
+  "site_id": 54,
+  "sku": "P0166",
+  "erp_name": "Centella Hylu-Cica Jelly-Fit Ampoule -Pads Hidratantes - 60 pzs",
+  "site_name": "Centella Hylu-Cica Jelly-Fit Ampoule Pads – 60 pzs",
+  "site_price": 26900,
+  "erp_price": 26900.0
+ },
+ {
+  "site_id": 2,
+  "sku": "P0032",
+  "erp_name": "Heartleaf Trial Kit - 4 pzs",
+  "site_name": "Heartleaf Trial Kit – 4 pzs",
+  "site_price": 29990,
+  "erp_price": 29900.0
+ },
+ {
+  "site_id": 5,
+  "sku": "P0049",
+  "erp_name": "PDRN Hyaluronic Acid Capsule 100 Serum 30ml",
+  "site_name": "PDRN Hyaluronic Acid Capsule 100 Serum 30ml",
+  "site_price": 34900,
+  "erp_price": 34900.0
+ },
+ {
+  "site_id": 12,
+  "sku": "P0213",
+  "erp_name": "Pore Refresh Grinding Cleansing Balm 50g",
+  "site_name": "Pore Refresh Grinding Cleansing Balm 50g",
+  "site_price": 21900,
+  "erp_price": 21900.0
+ },
+ {
+  "site_id": 13,
+  "sku": "P0214",
+  "erp_name": "Pure Grinding Cleansing Balm 50g",
+  "site_name": "Pure Grinding Cleansing Balm 50g",
+  "site_price": 21900,
+  "erp_price": 21900.0
+ },
+ {
+  "site_id": 15,
+  "sku": "P0079",
+  "erp_name": "Centella Mini Set",
+  "site_name": "Centella Mini Set",
+  "site_price": 19000,
+  "erp_price": 19900.0
+ },
+ {
+  "site_id": 18,
+  "sku": "P0097",
+  "erp_name": "Collagen Night Wrapping Mask",
+  "site_name": "Collagen Night Wrapping Mask",
+  "site_price": 34900,
+  "erp_price": 34900.0
+ },
+ {
+  "site_id": 19,
+  "sku": "P0089",
+  "erp_name": "Deep Vita C Capsule Cream 55g",
+  "site_name": "Deep Vita C Capsule Cream 55g",
+  "site_price": 41900,
+  "erp_price": 41900.0
+ },
+ {
+  "site_id": 20,
+  "sku": "P0084",
+  "erp_name": "PDRN Pink Collagen Capsule Cream",
+  "site_name": "PDRN Pink Collagen Capsule Cream",
+  "site_price": 36900,
+  "erp_price": 36900.0
+ },
+ {
+  "site_id": 34,
+  "sku": "P0055",
+  "erp_name": "1025 Dokdo Trial Kit",
+  "site_name": "1025 Dokdo Trial Kit",
+  "site_price": 18900,
+  "erp_price": 19900.0
+ },
+ {
+  "site_id": 37,
+  "sku": "P0054",
+  "erp_name": "Pine Calming Cica Trial Kit",
+  "site_name": "Pine Calming Cica Trial Kit",
+  "site_price": 20900,
+  "erp_price": 20900.0
+ },
+ {
+  "site_id": 38,
+  "sku": "P0239",
+  "erp_name": "Soybean Nourishing Mask",
+  "site_name": "Soybean Nourishing Mask",
+  "site_price": 3000,
+  "erp_price": 3500.0
+ },
+ {
+  "site_id": 39,
+  "sku": "P0148",
+  "erp_name": "Centella Ampoule 100ml",
+  "site_name": "Centella Ampoule 100ml",
+  "site_price": 26900,
+  "erp_price": 28900.0
+ },
+ {
+  "site_id": 62,
+  "sku": "P0224",
+  "erp_name": "Cotton Soft Sun Stick SPF50+ / PA++++",
+  "site_name": "Cotton Soft Sun Stick SPF50+ PA++++",
+  "site_price": 24900,
+  "erp_price": 24900.0
+ },
+ {
+  "site_id": 63,
+  "sku": "P0226",
+  "erp_name": "Vita Tone Up Sun Cream SPF50+ PA++++ 50ml",
+  "site_name": "Vita Tone Up Sun Cream SPF50+ PA++++ 50ml",
+  "site_price": 25900,
+  "erp_price": 25900.0
+ },
+ {
+  "site_id": 64,
+  "sku": "P0260",
+  "erp_name": "Reedle Shot 50 30 ml",
+  "site_name": "Reedle Shot 50 – 30ml",
+  "site_price": 20000,
+  "erp_price": 21900.0
+ },
+ {
+  "site_id": 67,
+  "sku": "P0268",
+  "erp_name": "Reedle Shot Ex Cica Modeling Pack",
+  "site_name": "Reedle Shot Ex Cica Modeling Pack",
+  "site_price": 7000,
+  "erp_price": 7000.0
+ },
+ {
+  "site_id": 68,
+  "sku": "P0269",
+  "erp_name": "Reedle Shot Ex Collagen Modeling Pack",
+  "site_name": "Reedle Shot Ex Collagen Modeling Pack",
+  "site_price": 7000,
+  "erp_price": 7000.0
+ },
+ {
+  "site_id": 69,
+  "sku": "P0267",
+  "erp_name": "Reedle Shot Ex Vitamin Modeling Pack",
+  "site_name": "Reedle Shot Ex Vitamin Modeling Pack",
+  "site_price": 7000,
+  "erp_price": 7000.0
+ }
+]

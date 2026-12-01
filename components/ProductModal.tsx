@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Product, imgSrc } from "@/lib/products";
-import { productCaracteristicas, type Caracteristica } from "@/lib/productMeta";
+import { productCaracteristicasBySku, type Caracteristica } from "@/lib/productMeta";
+import { useCart } from "@/context/CartContext";
+import ImagePlaceholder from "@/components/ImagePlaceholder";
 
 // ── How-to-use generator ──────────────────────────────────────────────────────
 
@@ -232,10 +234,22 @@ interface Props {
 export default function ProductModal({ product, onClose }: Props) {
   const [activeImg, setActiveImg] = useState(0);
   const [mounted, setMounted] = useState(false);
+  const [selectedVariant, setSelectedVariant] = useState<string | undefined>(
+    product.variants?.find((v) => v.stock > 0)?.id ?? product.variants?.[0]?.id
+  );
+  const [added, setAdded] = useState(false);
+  const { addItem } = useCart();
   const howToUse = getHowToUse(product);
   const routineIndex = ROUTINE_STEPS.findIndex((s) => s.key === product.category);
+  const caracteristicas = productCaracteristicasBySku[product.sku] ?? [];
+
+  const activeStock = product.hasVariants
+    ? product.variants?.find((v) => v.id === selectedVariant)?.stock ?? 0
+    : product.stock ?? 0;
+  const outOfStock = activeStock <= 0;
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -255,6 +269,13 @@ export default function ProductModal({ product, onClose }: Props) {
   }, [onClose, product.images.length]);
 
   if (!mounted) return null;
+
+  const handleAdd = () => {
+    if (outOfStock) return;
+    addItem(product, 1, product.hasVariants ? selectedVariant : undefined);
+    setAdded(true);
+    window.setTimeout(() => setAdded(false), 1400);
+  };
 
   return createPortal(
     <div
@@ -301,26 +322,31 @@ export default function ProductModal({ product, onClose }: Props) {
         >
           {/* Main image */}
           <div style={{ flex: 1, position: "relative", overflow: "hidden", minHeight: "360px" }}>
-            {product.images.map((src, i) => (
-              <img
-                key={i}
-                src={imgSrc(src)}
-                alt={`${product.name} ${i + 1}`}
-                loading={i === 0 ? "eager" : "lazy"}
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "contain",
-                  objectPosition: "center",
-                  padding: "12px",
-                  opacity: i === activeImg ? 1 : 0,
-                  transition: "opacity 0.35s ease",
-                  pointerEvents: "none",
-                }}
-              />
-            ))}
+            {product.images.length === 0 ? (
+              <ImagePlaceholder brand={product.brand} style={{ position: "absolute", inset: 0, aspectRatio: "auto" }} />
+            ) : (
+              product.images.map((src, i) => (
+                <img
+                  key={i}
+                  src={imgSrc(src)}
+                  alt={`${product.name} ${i + 1}`}
+                  loading="lazy"
+                  decoding="async"
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                    objectPosition: "center",
+                    padding: "12px",
+                    opacity: i === activeImg ? 1 : 0,
+                    transition: "opacity 0.35s ease",
+                    pointerEvents: "none",
+                  }}
+                />
+              ))
+            )}
 
             {/* Arrows */}
             {product.images.length > 1 && (
@@ -369,6 +395,19 @@ export default function ProductModal({ product, onClose }: Props) {
                 {product.tag}
               </div>
             )}
+
+            {/* Agotado */}
+            {outOfStock && (
+              <div style={{
+                position: "absolute", top: "14px", right: "14px",
+                background: "var(--blush)", color: "white",
+                fontSize: "0.55rem", fontWeight: 700,
+                letterSpacing: "0.16em", textTransform: "uppercase",
+                padding: "4px 10px",
+              }}>
+                Agotado
+              </div>
+            )}
           </div>
 
           {/* Thumbnails */}
@@ -401,6 +440,8 @@ export default function ProductModal({ product, onClose }: Props) {
                   <img
                     src={imgSrc(src)}
                     alt=""
+                    loading="lazy"
+                    decoding="async"
                     style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                   />
                 </button>
@@ -481,7 +522,7 @@ export default function ProductModal({ product, onClose }: Props) {
                 </div>
               </div>
             )}
-            {(productCaracteristicas[product.id]?.length ?? 0) > 0 && (
+            {caracteristicas.length > 0 && (
               <div>
                 <p style={{
                   fontSize: "0.5rem", letterSpacing: "0.24em",
@@ -491,7 +532,7 @@ export default function ProductModal({ product, onClose }: Props) {
                   Características
                 </p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-                  {productCaracteristicas[product.id].map((car) => (
+                  {caracteristicas.map((car) => (
                     <AttrIconItem key={car} label={car}>
                       <CaracteristicaIcon car={car} />
                     </AttrIconItem>
@@ -502,17 +543,91 @@ export default function ProductModal({ product, onClose }: Props) {
           </div>
 
           {/* Price + size */}
-          <div style={{ display: "flex", alignItems: "baseline", gap: "12px", marginBottom: "24px" }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: "12px", marginBottom: "16px", flexWrap: "wrap" }}>
             {product.price != null && (
               <span style={{ fontSize: "1.25rem", fontWeight: 600, color: "var(--bark)", letterSpacing: "0.01em" }}>
                 ${product.price.toLocaleString("es-CL")}
               </span>
+            )}
+            {(product.discountPercent ?? 0) > 0 && product.listPrice != null && (
+              <>
+                <span style={{ fontSize: "0.85rem", color: "var(--warm-gray-light)", textDecoration: "line-through" }}>
+                  ${product.listPrice.toLocaleString("es-CL")}
+                </span>
+                <span style={{
+                  fontSize: "0.65rem", fontWeight: 700, color: "white",
+                  background: "var(--blush)", padding: "3px 8px",
+                }}>
+                  -{product.discountPercent}%
+                </span>
+              </>
             )}
             {product.size && (
               <span style={{ fontSize: "0.68rem", color: "var(--warm-gray-light)", letterSpacing: "0.1em", textTransform: "uppercase" }}>
                 {product.size}
               </span>
             )}
+          </div>
+
+          {/* Variant selector */}
+          {product.hasVariants && product.variants && product.variants.length > 0 && (
+            <div style={{ marginBottom: "20px" }}>
+              <p style={{
+                fontSize: "0.5rem", letterSpacing: "0.24em",
+                textTransform: "uppercase", color: "var(--warm-gray-light)",
+                fontWeight: 600, marginBottom: "10px",
+              }}>
+                Variante
+              </p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                {product.variants.map((v) => {
+                  const disabled = v.stock <= 0;
+                  const selected = v.id === selectedVariant;
+                  return (
+                    <button
+                      key={v.id}
+                      disabled={disabled}
+                      onClick={() => setSelectedVariant(v.id)}
+                      style={{
+                        fontSize: "0.68rem",
+                        padding: "7px 12px",
+                        border: `1px solid ${selected ? "var(--bark)" : "var(--parchment)"}`,
+                        background: selected ? "var(--bark)" : "transparent",
+                        color: disabled ? "var(--warm-gray-light)" : selected ? "white" : "var(--bark)",
+                        cursor: disabled ? "not-allowed" : "pointer",
+                        textDecoration: disabled ? "line-through" : "none",
+                        opacity: disabled ? 0.55 : 1,
+                      }}
+                    >
+                      {v.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Add to cart */}
+          <div style={{ marginBottom: "20px" }}>
+            <button
+              onClick={handleAdd}
+              disabled={outOfStock}
+              style={{
+                width: "100%",
+                padding: "13px",
+                fontSize: "0.72rem",
+                letterSpacing: "0.14em",
+                textTransform: "uppercase",
+                fontWeight: 700,
+                color: outOfStock ? "var(--warm-gray)" : "white",
+                background: outOfStock ? "var(--parchment)" : added ? "var(--sage-dark)" : "var(--bark)",
+                border: "none",
+                cursor: outOfStock ? "not-allowed" : "pointer",
+                transition: "background 0.2s ease",
+              }}
+            >
+              {outOfStock ? "Agotado" : added ? "Agregado ✓" : "Agregar al carrito"}
+            </button>
           </div>
 
           <Divider />

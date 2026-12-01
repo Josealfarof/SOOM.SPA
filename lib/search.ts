@@ -1,4 +1,4 @@
-import { Product, products } from "./products";
+import { Product } from "./products";
 
 const STOPWORDS = new Set([
   "como", "cómo", "que", "qué", "cual", "cuál", "cuales", "cuáles",
@@ -12,7 +12,7 @@ const STOPWORDS = new Set([
 function normalize(text: string): string {
   return text
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 }
 
@@ -39,7 +39,11 @@ export interface SearchResult {
   score: number;
 }
 
-export function searchProducts(query: string, limit = 8): SearchResult[] {
+export function searchProducts(
+  products: Product[],
+  query: string,
+  limit = 8
+): SearchResult[] {
   const normalizedQuery = normalize(query).trim();
   if (normalizedQuery.length < 2) return [];
 

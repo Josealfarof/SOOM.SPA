@@ -1,3 +1,5 @@
+import skuMap from "./erp-sku-map.json";
+
 export type Caracteristica =
   | "Sin Fragancia"
   | "Sin Alcohol"
@@ -7,17 +9,24 @@ export type Caracteristica =
   | "Mineral"
   | "Probado Dermat.";
 
-// Characteristics indexed by product id
-export const productCaracteristicas: Record<number, Caracteristica[]> = {
-  1:  ["Apto Sensibles", "Vegano", "Sin Parabenos"],
-  2:  ["Apto Sensibles", "Sin Parabenos"],
-  3:  ["Sin Fragancia", "Sin Parabenos"],
-  4:  ["Vegano", "Sin Parabenos"],
-  5:  ["Sin Fragancia", "Sin Parabenos"],
-  6:  ["Sin Fragancia", "Apto Sensibles", "Sin Parabenos"],
-  7:  ["Apto Sensibles", "Sin Parabenos"],
-  8:  ["Vegano", "Sin Parabenos"],
-  9:  ["Probado Dermat.", "Sin Parabenos"],
+interface SkuMapEntry {
+  site_id: number;
+  sku: string;
+  [key: string]: unknown;
+}
+
+// Legacy characteristics, indexed by the old numeric catalog id (site_id).
+// Kept only as the source used to rebuild the SKU-keyed map below.
+const productCaracteristicasBySiteId: Record<number, Caracteristica[]> = {
+  1: ["Apto Sensibles", "Vegano", "Sin Parabenos"],
+  2: ["Apto Sensibles", "Sin Parabenos"],
+  3: ["Sin Fragancia", "Sin Parabenos"],
+  4: ["Vegano", "Sin Parabenos"],
+  5: ["Sin Fragancia", "Sin Parabenos"],
+  6: ["Sin Fragancia", "Apto Sensibles", "Sin Parabenos"],
+  7: ["Apto Sensibles", "Sin Parabenos"],
+  8: ["Vegano", "Sin Parabenos"],
+  9: ["Probado Dermat.", "Sin Parabenos"],
   10: ["Probado Dermat.", "Apto Sensibles", "Sin Parabenos"],
   11: ["Probado Dermat.", "Sin Parabenos"],
   12: ["Probado Dermat.", "Sin Parabenos"],
@@ -79,3 +88,18 @@ export const productCaracteristicas: Record<number, Caracteristica[]> = {
   68: ["Sin Parabenos"],
   69: ["Sin Parabenos"],
 };
+
+/**
+ * Characteristics keyed by ERP SKU, rebuilt at module load from
+ * lib/erp-sku-map.json (site_id -> sku). Products with no matching entry
+ * (new ERP products never present in the legacy catalog) simply show none.
+ */
+export const productCaracteristicasBySku: Record<string, Caracteristica[]> =
+  (() => {
+    const result: Record<string, Caracteristica[]> = {};
+    for (const entry of skuMap as SkuMapEntry[]) {
+      const car = productCaracteristicasBySiteId[entry.site_id];
+      if (car) result[entry.sku] = car;
+    }
+    return result;
+  })();

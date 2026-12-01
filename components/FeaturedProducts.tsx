@@ -2,8 +2,9 @@
 
 import { useRef, useEffect, useState } from "react";
 import Link from "next/link";
-import { featuredProducts } from "@/lib/products";
+import { useCatalog } from "@/lib/catalog";
 import ImageCarousel from "@/components/ImageCarousel";
+import { CatalogSkeletonGrid, CatalogError } from "@/components/CatalogState";
 
 function useInView(threshold = 0.15) {
   const ref = useRef<HTMLElement>(null);
@@ -23,6 +24,14 @@ function useInView(threshold = 0.15) {
 
 export default function FeaturedProducts() {
   const { ref, inView } = useInView(0.1);
+  const { products, loading, error, reload } = useCatalog();
+
+  const FEATURED_COUNT = 4;
+  const featuredPicks = products.filter((p) => p.featured);
+  const fillers = products
+    .filter((p) => !p.featured && p.images.length > 0 && (p.stock ?? 0) > 0)
+    .slice(0, Math.max(0, FEATURED_COUNT - featuredPicks.length));
+  const featuredProducts = [...featuredPicks, ...fillers].slice(0, FEATURED_COUNT);
 
   return (
     <section
@@ -74,13 +83,18 @@ export default function FeaturedProducts() {
         </div>
 
         {/* Products grid */}
+        {loading ? (
+          <CatalogSkeletonGrid count={4} />
+        ) : error ? (
+          <CatalogError message={error} onRetry={reload} />
+        ) : (
         <div
           className="grid gap-6"
-          style={{ gridTemplateColumns: "repeat(3, 1fr)" }}
+          style={{ gridTemplateColumns: "repeat(4, 1fr)" }}
         >
           {featuredProducts.map((product, i) => (
             <Link
-              key={product.id}
+            key={product.sku}
               href="/catalogo"
               className="product-card block"
               style={{
@@ -91,7 +105,7 @@ export default function FeaturedProducts() {
             >
               {/* Image carousel */}
               <div className="relative">
-                <ImageCarousel images={product.images} alt={product.name} />
+                <ImageCarousel images={product.images} alt={product.name} brand={product.brand} />
 
                 {/* Tag */}
                 {product.tag && (
@@ -173,6 +187,7 @@ export default function FeaturedProducts() {
             </Link>
           ))}
         </div>
+        )}
       </div>
 
       {/* Mobile: single column */}

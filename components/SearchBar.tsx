@@ -3,15 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { imgSrc } from "@/lib/products";
+import { useCatalog } from "@/lib/catalog";
 import { searchProducts, SearchResult } from "@/lib/search";
+import ImagePlaceholder from "@/components/ImagePlaceholder";
 
 export default function SearchBar() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const { products } = useCatalog();
 
-  const results: SearchResult[] = searchProducts(query);
+  const results: SearchResult[] = searchProducts(products, query);
 
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
@@ -23,7 +26,7 @@ export default function SearchBar() {
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
 
-  const goToProduct = (id: number) => {
+  const goToProduct = (id: string) => {
     setOpen(false);
     setQuery("");
     router.push(`/catalogo?producto=${id}`);
@@ -122,17 +125,25 @@ export default function SearchBar() {
                   onMouseEnter={(e) => (e.currentTarget.style.background = "var(--linen)")}
                   onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                 >
-                  <img
-                    src={imgSrc(product.images[0])}
-                    alt={product.name}
-                    style={{
-                      width: "40px",
-                      height: "40px",
-                      objectFit: "cover",
-                      flexShrink: 0,
-                      background: "var(--linen)",
-                    }}
-                  />
+                  {product.images[0] ? (
+                    <img
+                      src={imgSrc(product.images[0])}
+                      alt={product.name}
+                      loading="lazy"
+                      decoding="async"
+                      style={{
+                        width: "40px",
+                        height: "40px",
+                        objectFit: "cover",
+                        flexShrink: 0,
+                        background: "var(--linen)",
+                      }}
+                    />
+                  ) : (
+                    <div style={{ width: "40px", height: "40px", flexShrink: 0 }}>
+                      <ImagePlaceholder compact aspectRatio="1/1" />
+                    </div>
+                  )}
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p
                       style={{

@@ -1,20 +1,60 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHeader from "@/components/PageHeader";
 import { imgSrc } from "@/lib/products";
+import { useCatalog } from "@/lib/catalog";
 import { useCart } from "@/context/CartContext";
+import ImagePlaceholder from "@/components/ImagePlaceholder";
 
 const WHATSAPP_NUMBER = "56933160759";
 
 export default function CarritoPage() {
   const { items, removeItem, setQty, total, clear } = useCart();
+  const { products, loading } = useCatalog();
+  const [notice, setNotice] = useState<string | null>(null);
+
+  // Revalidate cart items against the fresh catalog: drop removed
+  // products, clamp quantities to live stock, and flag price changes.
+  useEffect(() => {
+    if (loading || products.length === 0 || items.length === 0) return;
+    const changes: string[] = [];
+
+    for (const item of items) {
+      const product = products.find((p) => p.sku === item.sku);
+      if (!product) {
+        changes.push(`"${item.name}" ya no está disponible y fue quitado del carrito.`);
+        removeItem(item.sku, item.variantId);
+        continue;
+      }
+      const stock = item.variantId
+        ? product.variants?.find((v) => v.id === item.variantId)?.stock ?? 0
+        : product.stock ?? Infinity;
+      if (stock <= 0) {
+        changes.push(`"${item.name}" está agotado y fue quitado del carrito.`);
+        removeItem(item.sku, item.variantId);
+        continue;
+      }
+      if (item.qty > stock) {
+        changes.push(`Ajustamos la cantidad de "${item.name}" a ${stock} disponibles.`);
+        setQty(item.sku, stock, item.variantId);
+      }
+      if (product.price != null && product.price !== item.price) {
+        changes.push(`El precio de "${item.name}" cambió a $${product.price.toLocaleString("es-CL")}.`);
+      }
+    }
+
+    if (changes.length > 0) setNotice(changes.join(" "));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, products]);
 
   const checkoutMessage = () => {
     const lines = items.map(
-      (i) => `• ${i.name} (x${i.qty}) — $${(i.price * i.qty).toLocaleString("es-CL")}`
+      (i) =>
+        `• ${i.name}${i.variantName ? ` (${i.variantName})` : ""} [${i.sku}] (x${i.qty}) — $${(i.price * i.qty).toLocaleString("es-CL")}`
     );
     lines.push("", `Total: $${total.toLocaleString("es-CL")}`);
     return encodeURIComponent(
@@ -60,10 +100,24 @@ export default function CarritoPage() {
             </div>
           ) : (
             <>
+              {notice && (
+                <div
+                  style={{
+                    background: "var(--linen)",
+                    border: "1px solid var(--blush)",
+                    padding: "12px 16px",
+                    marginBottom: "20px",
+                    fontSize: "0.78rem",
+                    color: "var(--bark)",
+                  }}
+                >
+                  {notice}
+                </div>
+              )}
               <div style={{ border: "1px solid var(--parchment)", background: "var(--linen)" }}>
                 {items.map((item) => (
                   <div
-                    key={item.id}
+                    key={`${item.sku}::${item.variantId ?? ""}`}
                     className="flex items-center gap-4"
                     style={{
                       padding: "16px 18px",
@@ -72,11 +126,17 @@ export default function CarritoPage() {
                     }}
                   >
                     <div style={{ width: "64px", height: "64px", background: "var(--linen)", flexShrink: 0, overflow: "hidden" }}>
-                      <img
-                        src={imgSrc(item.image)}
-                        alt={item.name}
-                        style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                      />
+                      {item.image ? (
+                        <img
+                          src={imgSrc(item.image)}
+                          alt={item.name}
+                          loading="lazy"
+                          decoding="async"
+                          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                        />
+                      ) : (
+                        <ImagePlaceholder compact aspectRatio="1/1" />
+                      )}
                     </div>
 
                     <div style={{ flex: 1, minWidth: 0 }}>
@@ -95,6 +155,7 @@ export default function CarritoPage() {
                         title={item.name}
                       >
                         {item.name}
+                        {item.variantName ? ` · ${item.variantName}` : ""}
                       </p>
                       <p style={{ fontSize: "0.72rem", color: "var(--warm-gray)", marginTop: "3px" }}>
                         ${item.price.toLocaleString("es-CL")} c/u
@@ -104,7 +165,7 @@ export default function CarritoPage() {
                     {/* Qty stepper */}
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <button
-                        onClick={() => setQty(item.id, item.qty - 1)}
+                        onClick={() => setQty(item.sku, item.qty - 1, item.variantId)}
                         aria-label="Restar"
                         style={stepperBtnStyle}
                       >
@@ -114,7 +175,7 @@ export default function CarritoPage() {
                         {item.qty}
                       </span>
                       <button
-                        onClick={() => setQty(item.id, item.qty + 1)}
+                        onClick={() => setQty(item.sku, item.qty + 1, item.variantId)}
                         aria-label="Sumar"
                         style={stepperBtnStyle}
                       >
@@ -127,7 +188,7 @@ export default function CarritoPage() {
                     </span>
 
                     <button
-                      onClick={() => removeItem(item.id)}
+                      onClick={() => removeItem(item.sku, item.variantId)}
                       aria-label={`Quitar ${item.name}`}
                       style={{ color: "var(--warm-gray)", fontSize: "1.1rem", lineHeight: 1, flexShrink: 0, background: "none", border: "none", cursor: "pointer" }}
                     >

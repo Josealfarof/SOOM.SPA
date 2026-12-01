@@ -5,9 +5,12 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHeader from "@/components/PageHeader";
 import ProductModal from "@/components/ProductModal";
+import { CatalogSkeletonGrid, CatalogError } from "@/components/CatalogState";
 import { imgSrc, Product } from "@/lib/products";
+import { useCatalog } from "@/lib/catalog";
 import { buildRoutineTable, routineSteps, RoutineSkinType } from "@/lib/routine";
 import { useCart } from "@/context/CartContext";
+import ImagePlaceholder from "@/components/ImagePlaceholder";
 
 const SKIN_SWATCH: Record<RoutineSkinType, string> = {
   Seca: "linear-gradient(135deg, #B98A5F 0%, #D3A97E 100%)",
@@ -24,7 +27,8 @@ const SKIN_DESCRIPTION: Record<RoutineSkinType, string> = {
 };
 
 export default function GuiaRutinaPage() {
-  const routineTable = buildRoutineTable();
+  const { products, loading, error, reload } = useCatalog();
+  const routineTable = buildRoutineTable(products);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const { addItem, addItems } = useCart();
   const [justAdded, setJustAdded] = useState<string | null>(null);
@@ -52,6 +56,12 @@ export default function GuiaRutinaPage() {
 
       <main style={{ background: "var(--cream)", minHeight: "60vh" }}>
         <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "60px 40px 110px" }}>
+          {loading ? (
+            <CatalogSkeletonGrid count={5} />
+          ) : error ? (
+            <CatalogError message={error} onRetry={reload} />
+          ) : (
+          <>
           {/* ── Desktop table ─────────────────────────────────── */}
           <div className="hidden lg:block">
             <div
@@ -265,6 +275,8 @@ export default function GuiaRutinaPage() {
               .
             </p>
           </div>
+          </>
+          )}
         </div>
       </main>
 
@@ -315,11 +327,17 @@ function RoutineCell({
               flexShrink: 0,
             }}
           >
-            <img
-              src={imgSrc(product.images[0])}
-              alt={product.name}
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
-            />
+            {product.images[0] ? (
+              <img
+                src={imgSrc(product.images[0])}
+                alt={product.name}
+                loading="lazy"
+                decoding="async"
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              />
+            ) : (
+              <ImagePlaceholder compact aspectRatio="1/1" />
+            )}
           </div>
           <p
             style={{
@@ -394,11 +412,17 @@ function MobileRoutineRow({
       {product ? (
         <>
           <div style={{ width: "40px", height: "40px", background: "var(--linen)", flexShrink: 0, overflow: "hidden" }}>
-            <img
-              src={imgSrc(product.images[0])}
-              alt={product.name}
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
-            />
+            {product.images[0] ? (
+              <img
+                src={imgSrc(product.images[0])}
+                alt={product.name}
+                loading="lazy"
+                decoding="async"
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              />
+            ) : (
+              <ImagePlaceholder compact aspectRatio="1/1" />
+            )}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p

@@ -2,14 +2,17 @@
 
 import { useState, useCallback } from "react";
 import { imgSrc } from "@/lib/products";
+import ImagePlaceholder from "@/components/ImagePlaceholder";
 
 interface Props {
   images: string[];
   alt: string;
   aspectRatio?: string;
+  /** Shown inside the on-brand placeholder when there are no images. */
+  brand?: string;
 }
 
-export default function ImageCarousel({ images, alt, aspectRatio = "3/4" }: Props) {
+export default function ImageCarousel({ images, alt, aspectRatio = "3/4", brand }: Props) {
   const [current, setCurrent] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -37,7 +40,7 @@ export default function ImageCarousel({ images, alt, aspectRatio = "3/4" }: Prop
     setCurrent(i);
   }, []);
 
-  if (images.length === 0) return null;
+  if (images.length === 0) return <ImagePlaceholder brand={brand} aspectRatio={aspectRatio} />;
 
   const single = images.length === 1;
 
@@ -54,7 +57,8 @@ export default function ImageCarousel({ images, alt, aspectRatio = "3/4" }: Prop
           key={i}
           src={imgSrc(src)}
           alt={`${alt} ${i + 1}`}
-          loading={i === 0 ? "eager" : "lazy"}
+          loading="lazy"
+          decoding="async"
           style={{
             position: "absolute",
             inset: 0,

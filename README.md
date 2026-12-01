@@ -20,6 +20,34 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Live ERP catalog
+
+The product catalog is **not** hard-coded: it's fetched at runtime from the
+ERP API (`${NEXT_PUBLIC_ERP_API}/api/tienda/soom/catalogo`). See
+`lib/catalog.ts` for the fetch/cache logic and `lib/products.ts` for the
+mapped `Product` shape.
+
+By default the app points at the production ERP
+(`https://erp1.josealfarof96.workers.dev`). To build/preview against a
+different environment (e.g. staging), set `NEXT_PUBLIC_ERP_API` — this is a
+build-time env var baked into the static export, so it must be set when you
+run `npm run build` (or `npm run dev`), not after:
+
+```bash
+# Build the static export against staging
+NEXT_PUBLIC_ERP_API=https://erp1-staging.josealfarof96.workers.dev npm run build
+
+# Same, for local dev preview
+NEXT_PUBLIC_ERP_API=https://erp1-staging.josealfarof96.workers.dev npm run dev
+```
+
+On Windows PowerShell, set it as a separate step instead of inline:
+
+```powershell
+$env:NEXT_PUBLIC_ERP_API = "https://erp1-staging.josealfarof96.workers.dev"
+npm run build
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
