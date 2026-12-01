@@ -14,7 +14,7 @@ const WHATSAPP_NUMBER = "56933160759";
 
 export default function CarritoPage() {
   const { items, removeItem, setQty, total, clear } = useCart();
-  const { products, loading } = useCatalog();
+  const { products, checkout, loading } = useCatalog();
   const [notice, setNotice] = useState<string | null>(null);
 
   // Revalidate cart items against the fresh catalog: drop removed
@@ -61,6 +61,9 @@ export default function CarritoPage() {
       `¡Hola SOOM! Quiero comprar estos productos:\n\n${lines.join("\n")}`
     );
   };
+
+  const whatsappNumber = checkout?.whatsapp ?? WHATSAPP_NUMBER;
+  const paymentsEnabled = !!checkout?.payments;
 
   return (
     <>
@@ -227,18 +230,40 @@ export default function CarritoPage() {
                   </span>
                 </div>
 
-                <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${checkoutMessage()}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary block text-center"
-                  style={{ background: "var(--sage-dark)", borderColor: "var(--sage-dark)", color: "white", padding: "16px", fontSize: "0.75rem", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 600 }}
-                >
-                  Finalizar compra por WhatsApp
-                </a>
-                <p style={{ fontSize: "0.68rem", color: "var(--warm-gray)", textAlign: "center", marginTop: "12px", fontStyle: "italic" }}>
-                  Muy pronto: pago en línea directo con link de pago.
-                </p>
+                {paymentsEnabled ? (
+                  <>
+                    <Link
+                      href="/checkout/"
+                      className="btn-primary block text-center"
+                      style={{ background: "var(--sage-dark)", borderColor: "var(--sage-dark)", color: "white", padding: "16px", fontSize: "0.75rem", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 600 }}
+                    >
+                      Continuar con la compra
+                    </Link>
+                    <a
+                      href={`https://wa.me/${whatsappNumber.replace(/\D/g, "")}?text=${checkoutMessage()}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ display: "block", textAlign: "center", fontSize: "0.72rem", color: "var(--warm-gray)", marginTop: "14px" }}
+                    >
+                      ¿Dudas? Escríbenos por WhatsApp
+                    </a>
+                  </>
+                ) : (
+                  <>
+                    <a
+                      href={`https://wa.me/${whatsappNumber.replace(/\D/g, "")}?text=${checkoutMessage()}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-primary block text-center"
+                      style={{ background: "var(--sage-dark)", borderColor: "var(--sage-dark)", color: "white", padding: "16px", fontSize: "0.75rem", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 600 }}
+                    >
+                      Finalizar compra por WhatsApp
+                    </a>
+                    <p style={{ fontSize: "0.68rem", color: "var(--warm-gray)", textAlign: "center", marginTop: "12px", fontStyle: "italic" }}>
+                      Muy pronto podrás pagar en línea.
+                    </p>
+                  </>
+                )}
               </div>
             </>
           )}

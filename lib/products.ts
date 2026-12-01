@@ -36,6 +36,8 @@ export interface Product {
   /** Stable, human-friendly identifier -- the ERP SKU. */
   id: string;
   sku: string;
+  /** ERP product UUID (needed by the checkout API). */
+  erpId?: string;
   name: string;
   brand: string;
   /** Category string as reported by the ERP (no longer a fixed union). */

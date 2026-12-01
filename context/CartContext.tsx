@@ -14,6 +14,8 @@ import { Product } from "@/lib/products";
 export interface CartItem {
   /** Product SKU. */
   sku: string;
+  /** ERP product UUID (needed by the checkout API). */
+  productId?: string;
   /** Variant id when the product has variants; undefined otherwise. */
   variantId?: string;
   variantName?: string;
@@ -59,6 +61,7 @@ function toCartItem(product: Product, qty: number, variantId?: string): CartItem
     : undefined;
   return {
     sku: product.sku,
+    productId: product.erpId,
     variantId,
     variantName: variant?.name,
     name: product.name,

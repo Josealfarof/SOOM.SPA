@@ -63,11 +63,35 @@ export interface ApiStore {
   logo_url?: string;
 }
 
+export interface ApiPickupBranch {
+  id: string;
+  name: string;
+}
+
+export interface ApiLocalDelivery {
+  enabled: boolean;
+  fee: number;
+  label: string;
+}
+
+export interface ApiStarken {
+  enabled: boolean;
+}
+
+export interface CheckoutConfig {
+  pickup: ApiPickupBranch[];
+  local_delivery: ApiLocalDelivery;
+  starken: ApiStarken;
+  whatsapp: string | null;
+  payments: "mercadopago" | "test" | null;
+}
+
 export interface CatalogResponse {
   store: ApiStore;
   fields: ApiField[];
   updated_at: string;
   products: ApiProduct[];
+  checkout?: CheckoutConfig;
 }
 
 // ── site_id -> sku lookup (legacy numeric ids used by lib/routine.ts etc.) ──
@@ -103,6 +127,7 @@ export function mapApiProduct(p: ApiProduct): Product {
   return {
     id: p.sku,
     sku: p.sku,
+    erpId: p.id,
     name: p.name,
     brand: p.brand,
     category: p.category,
@@ -129,6 +154,7 @@ export function mapApiProduct(p: ApiProduct): Product {
 export async function fetchCatalog(): Promise<{
   products: Product[];
   raw: CatalogResponse;
+  checkout: CheckoutConfig | null;
 }> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
@@ -142,7 +168,7 @@ export async function fetchCatalog(): Promise<{
     }
     const data = (await res.json()) as CatalogResponse;
     const products = (data.products ?? []).map(mapApiProduct);
-    return { products, raw: data };
+    return { products, raw: data, checkout: data.checkout ?? null };
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
       throw new Error("El catálogo tardó demasiado en responder. Intenta de nuevo.");
@@ -158,6 +184,7 @@ export async function fetchCatalog(): Promise<{
 interface CacheEntry {
   timestamp: number;
   products: Product[];
+  checkout: CheckoutConfig | null;
 }
 
 let memoryCache: CacheEntry | null = null;
@@ -197,10 +224,22 @@ export function getCachedCatalog(): Product[] | null {
   return null;
 }
 
+/** Synchronously returns the cached checkout config if still fresh. */
+export function getCachedCheckout(): CheckoutConfig | null {
+  if (isFresh(memoryCache)) return memoryCache.checkout;
+  const cached = readSessionCache();
+  if (isFresh(cached)) {
+    memoryCache = cached;
+    return cached.checkout;
+  }
+  return null;
+}
+
 // ── React hook ───────────────────────────────────────────────────────────
 
 export interface UseCatalogResult {
   products: Product[];
+  checkout: CheckoutConfig | null;
   loading: boolean;
   error: string | null;
   reload: () => void;
@@ -209,6 +248,9 @@ export interface UseCatalogResult {
 export function useCatalog(): UseCatalogResult {
   const initial = getCachedCatalog();
   const [products, setProducts] = useState<Product[]>(initial ?? []);
+  const [checkout, setCheckout] = useState<CheckoutConfig | null>(
+    getCachedCheckout()
+  );
   const [loading, setLoading] = useState(initial === null);
   const [error, setError] = useState<string | null>(null);
   const mountedRef = useRef(true);
@@ -218,6 +260,7 @@ export function useCatalog(): UseCatalogResult {
       const cached = getCachedCatalog();
       if (cached) {
         setProducts(cached);
+        setCheckout(getCachedCheckout());
         setLoading(false);
         setError(null);
         return;
@@ -227,12 +270,17 @@ export function useCatalog(): UseCatalogResult {
     setLoading(true);
     setError(null);
     try {
-      const { products: fetched } = await fetchCatalog();
-      const entry: CacheEntry = { timestamp: Date.now(), products: fetched };
+      const { products: fetched, checkout: fetchedCheckout } = await fetchCatalog();
+      const entry: CacheEntry = {
+        timestamp: Date.now(),
+        products: fetched,
+        checkout: fetchedCheckout,
+      };
       memoryCache = entry;
       writeSessionCache(entry);
       if (mountedRef.current) {
         setProducts(fetched);
+        setCheckout(fetchedCheckout);
         setLoading(false);
       }
     } catch (err) {
@@ -258,5 +306,5 @@ export function useCatalog(): UseCatalogResult {
     load(true);
   }, [load]);
 
-  return { products, loading, error, reload };
+  return { products, checkout, loading, error, reload };
 }
