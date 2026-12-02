@@ -57,12 +57,26 @@ function useCountdown(target: string | null) {
   return { label, expired };
 }
 
+function formatReservedUntil(iso: string | null): string {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleTimeString("es-CL", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return "";
+  }
+}
+
 export default function PedidoPage() {
   const { clear } = useCart();
   const { checkout } = useCatalog();
   const [token, setToken] = useState<string | null>(null);
   const [paymentId, setPaymentId] = useState<string | null>(null);
-  const [rejectedFromQuery, setRejectedFromQuery] = useState(false);
+  const [returnStatus, setReturnStatus] = useState<
+    "approved" | "rejected" | "cancelled" | "pending" | null
+  >(null);
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -76,12 +90,21 @@ export default function PedidoPage() {
     const params = new URLSearchParams(window.location.search);
     const t = params.get("t");
     const pid = params.get("payment_id") ?? params.get("collection_id");
-    const status = params.get("status") ?? params.get("collection_status");
+    const statusParam = params.get("status") ?? params.get("collection_status");
+    const normalizedStatus =
+      statusParam === "approved" ||
+      statusParam === "rejected" ||
+      statusParam === "cancelled" ||
+      statusParam === "pending"
+        ? statusParam
+        : null;
     setToken(t);
     setPaymentId(pid);
-    setRejectedFromQuery(status === "rejected");
+    setReturnStatus(normalizedStatus);
     setCurrentUrl(window.location.href);
-    if (pid) pollDeadlineRef.current = Date.now() + POLL_TOTAL_MS;
+    if (pid || normalizedStatus === "approved" || normalizedStatus === "pending") {
+      pollDeadlineRef.current = Date.now() + POLL_TOTAL_MS;
+    }
   }, []);
 
   const load = useCallback(
@@ -109,9 +132,10 @@ export default function PedidoPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
-  // Poll while pending and we just came back from Mercado Pago.
+  // Poll while pending and we just came back from a payment gateway redirect.
   useEffect(() => {
-    if (!token || !paymentId) return;
+    if (!token) return;
+    if (!paymentId && returnStatus !== "approved" && returnStatus !== "pending") return;
     if (!order || order.status !== "pending_payment") return;
     if (!pollDeadlineRef.current || Date.now() > pollDeadlineRef.current) return;
 
@@ -119,7 +143,7 @@ export default function PedidoPage() {
       load(paymentId);
     }, POLL_INTERVAL_MS);
     return () => clearTimeout(id);
-  }, [token, paymentId, order, load]);
+  }, [token, paymentId, returnStatus, order, load]);
 
   // Clear the cart once the order is confirmed paid.
   useEffect(() => {
@@ -186,43 +210,84 @@ export default function PedidoPage() {
 
   return (
     <Shell>
-      {rejectedFromQuery && order.status === "pending_payment" ? (
-        <StatusBlock
-          emoji="⚠️"
-          title="Tu pago fue rechazado"
-          description="Puedes intentar de nuevo con otro medio de pago."
-        >
-          {payUrl && (
-            <a href={payUrl} className="btn-primary" style={linkBtn}>
-              Ir a pagar
-            </a>
+      {order.status === "pending_payment" ? (
+        <>
+          {returnStatus === "rejected" ? (
+            <StatusBlock
+              emoji="⚠️"
+              title="Tu pago fue rechazado"
+              description="Puedes intentar de nuevo con otro medio de pago."
+            >
+              {payUrl && (
+                <a href={payUrl} className="btn-primary" style={linkBtn}>
+                  Ir a pagar
+                </a>
+              )}
+            </StatusBlock>
+          ) : returnStatus === "cancelled" ? (
+            <StatusBlock
+              emoji="✕"
+              title="Cancelaste el pago"
+              description={`Tu pedido sigue reservado hasta ${formatReservedUntil(
+                order.reserved_until
+              )}.`}
+            >
+              {payUrl && (
+                <a href={payUrl} className="btn-primary" style={linkBtn}>
+                  Ir a pagar
+                </a>
+              )}
+            </StatusBlock>
+          ) : returnStatus === "pending" ? (
+            <StatusBlock
+              emoji="⏳"
+              title="Estamos confirmando tu pago…"
+              description={orderDeliverySummary(order)}
+            >
+              {countdown.label && !countdown.expired && (
+                <p style={{ fontSize: "0.85rem", color: "var(--bark)", marginBottom: "8px" }}>
+                  Tiempo restante para pagar: <strong>{countdown.label}</strong>
+                </p>
+              )}
+            </StatusBlock>
+          ) : (
+            <StatusBlock emoji="⏳" title="Esperando tu pago" description={orderDeliverySummary(order)}>
+              {countdown.label && !countdown.expired && (
+                <p style={{ fontSize: "0.85rem", color: "var(--bark)", marginBottom: "18px" }}>
+                  Tiempo restante para pagar: <strong>{countdown.label}</strong>
+                </p>
+              )}
+              <div className="flex gap-3 flex-wrap justify-center">
+                {payUrl && (
+                  <a href={payUrl} className="btn-primary" style={linkBtn}>
+                    Ir a pagar
+                  </a>
+                )}
+                {checkout?.payments === "test" && (
+                  <button
+                    onClick={handleSimulatePayment}
+                    disabled={simulating}
+                    className="btn-sage"
+                    style={{ ...linkBtn, opacity: simulating ? 0.6 : 1 }}
+                  >
+                    {simulating ? "Procesando..." : "Simular pago aprobado (modo prueba)"}
+                  </button>
+                )}
+              </div>
+            </StatusBlock>
           )}
-        </StatusBlock>
-      ) : order.status === "pending_payment" ? (
-        <StatusBlock emoji="⏳" title="Esperando tu pago" description={orderDeliverySummary(order)}>
-          {countdown.label && !countdown.expired && (
-            <p style={{ fontSize: "0.85rem", color: "var(--bark)", marginBottom: "18px" }}>
-              Tiempo restante para pagar: <strong>{countdown.label}</strong>
-            </p>
-          )}
-          <div className="flex gap-3 flex-wrap justify-center">
-            {payUrl && (
-              <a href={payUrl} className="btn-primary" style={linkBtn}>
-                Ir a pagar
-              </a>
-            )}
-            {checkout?.payments === "test" && (
-              <button
-                onClick={handleSimulatePayment}
-                disabled={simulating}
-                className="btn-sage"
-                style={{ ...linkBtn, opacity: simulating ? 0.6 : 1 }}
-              >
-                {simulating ? "Procesando..." : "Simular pago aprobado (modo prueba)"}
-              </button>
-            )}
-          </div>
-        </StatusBlock>
+          <p
+            style={{
+              textAlign: "center",
+              fontSize: "0.8rem",
+              color: "var(--warm-gray)",
+              marginTop: "24px",
+            }}
+          >
+            Pedido #{order.number}
+          </p>
+          <OrderSummary order={order} />
+        </>
       ) : order.status === "expired" ? (
         <StatusBlock
           emoji="⌛"

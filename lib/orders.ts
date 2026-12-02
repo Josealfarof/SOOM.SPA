@@ -27,7 +27,7 @@ export const CHILE_REGIONS = [
 // ── types ────────────────────────────────────────────────────────────────
 
 export type DeliveryMethod = "pickup" | "local" | "starken";
-export type PaymentsMode = "mercadopago" | "test" | null;
+export type PaymentsMode = "mercadopago" | "tuu" | "test" | null;
 
 export interface OrderCustomer {
   name: string;

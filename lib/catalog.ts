@@ -83,7 +83,8 @@ export interface CheckoutConfig {
   local_delivery: ApiLocalDelivery;
   starken: ApiStarken;
   whatsapp: string | null;
-  payments: "mercadopago" | "test" | null;
+  payments: "mercadopago" | "tuu" | "test" | null;
+  payments_test?: boolean;
 }
 
 export interface CatalogResponse {

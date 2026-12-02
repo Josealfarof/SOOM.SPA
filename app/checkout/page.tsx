@@ -53,6 +53,18 @@ function clp(value: number): string {
   return `$${Math.round(value).toLocaleString("es-CL")}`;
 }
 
+function paymentButtonLabel(payments: "mercadopago" | "tuu" | "test" | null | undefined): string {
+  switch (payments) {
+    case "tuu":
+      return "Pagar con Webpay";
+    case "test":
+      return "Confirmar pedido (pago de prueba)";
+    case "mercadopago":
+    default:
+      return "Pagar con Mercado Pago";
+  }
+}
+
 function loadForm(): FormState {
   if (typeof window === "undefined") return DEFAULT_FORM;
   try {
@@ -100,7 +112,8 @@ export default function CheckoutPage() {
   const hasPickup = (checkout?.pickup?.length ?? 0) > 0;
   const localEnabled = !!checkout?.local_delivery?.enabled;
   const starkenEnabled = !!checkout?.starken?.enabled;
-  const isTestPayments = checkout?.payments === "test";
+  const isTuuPayments = checkout?.payments === "tuu";
+  const isTuuTestMode = isTuuPayments && !!checkout?.payments_test;
 
   const shippingCost = useMemo(() => {
     if (form.method === "pickup") return 0;
@@ -565,12 +578,29 @@ export default function CheckoutPage() {
                 cursor: submitting ? "not-allowed" : "pointer",
               }}
             >
-              {submitting
-                ? "Procesando..."
-                : isTestPayments
-                ? "Confirmar pedido (pago de prueba)"
-                : "Pagar con Mercado Pago"}
+              {submitting ? "Procesando..." : paymentButtonLabel(checkout?.payments)}
             </button>
+            {isTuuPayments && (
+              <p style={{ fontSize: "0.72rem", color: "var(--warm-gray)", textAlign: "center", marginTop: "10px" }}>
+                Pagas con débito, crédito o prepago en Webpay (Transbank).
+              </p>
+            )}
+            {isTuuTestMode && (
+              <div
+                style={{
+                  marginTop: "12px",
+                  background: "rgba(217,164,65,0.12)",
+                  border: "1px solid #d9a441",
+                  padding: "10px 14px",
+                  fontSize: "0.72rem",
+                  color: "var(--bark)",
+                }}
+              >
+                Modo de prueba: usa la tarjeta VISA 4051 8856 0044 6623, CVV 123,
+                cualquier fecha futura; en el banco de prueba RUT 11.111.111-1 y
+                clave 123. No se cobra dinero real.
+              </div>
+            )}
           </Section>
         </div>
       </main>
