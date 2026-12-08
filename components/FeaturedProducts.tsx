@@ -173,7 +173,7 @@ export default function FeaturedProducts() {
                   className="mt-2 text-sm leading-relaxed"
                   style={{ color: "var(--warm-gray)", fontWeight: 300, fontSize: "0.82rem" }}
                 >
-                  {product.description.substring(0, 90)}...
+                  {(product.description ?? "").length > 90 ? `${product.description.substring(0, 90)}…` : product.description}
                 </p>
                 <div className="flex items-center justify-end mt-4">
                   <span
