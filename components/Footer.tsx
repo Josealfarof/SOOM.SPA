@@ -19,7 +19,7 @@ export default function Footer() {
     ],
     Contacto: [
       { label: "Instagram", href: "https://www.instagram.com/soom.respirabelleza" },
-      { label: "Correo", href: "mailto:hola@soom.spa" },
+      { label: "Correo", href: "mailto:respirasoom@gmail.com" },
       { label: "WhatsApp", href: "#" },
     ],
   };
