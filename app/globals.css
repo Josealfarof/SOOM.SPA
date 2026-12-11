@@ -281,3 +281,8 @@ img { display: block; max-width: 100%; }
 }
 .input-email::placeholder { color: rgba(255,255,255,0.45); }
 .input-email:focus { border-color: rgba(255,255,255,0.5); }
+
+/* "Descubrir" del inicio: en pantallas bajas se montaba sobre el buscador */
+@media (max-height: 820px) {
+  .hero-scroll-hint { display: none !important; }
+}

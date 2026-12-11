@@ -154,6 +154,9 @@ export default function Hero() {
         <div
           className="mt-10 flex justify-center w-full"
           style={{
+            // Sobre los botones: el desplegable del buscador debe tapar "Ver catálogo"
+            position: "relative",
+            zIndex: 20,
             animation: "revealUp 1s cubic-bezier(0.22, 1, 0.36, 1) forwards",
             animationDelay: "1.1s",
             opacity: 0,
@@ -166,6 +169,8 @@ export default function Hero() {
         <div
           className="mt-10 flex flex-col sm:flex-row items-center gap-4"
           style={{
+            position: "relative",
+            zIndex: 10,
             animation: "revealUp 1s cubic-bezier(0.22, 1, 0.36, 1) forwards",
             animationDelay: "1.2s",
             opacity: 0,
@@ -202,7 +207,7 @@ export default function Hero() {
 
       {/* Scroll indicator */}
       <div
-        className="absolute bottom-10 left-1/2 flex flex-col items-center gap-2"
+        className="hero-scroll-hint absolute bottom-10 left-1/2 flex flex-col items-center gap-2"
         style={{
           transform: "translateX(-50%)",
           animation: "revealFade 1s ease forwards",
