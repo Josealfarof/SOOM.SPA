@@ -9,8 +9,8 @@ const STOPWORDS = new Set([
   "y", "o", "a", "en", "al", "sobre", "me", "sirve", "sirven",
 ]);
 
-function normalize(text: string): string {
-  return text
+function normalize(text: string | null | undefined): string {
+  return (text ?? "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();

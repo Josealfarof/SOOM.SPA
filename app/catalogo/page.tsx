@@ -16,6 +16,7 @@ import {
   Product,
 } from "@/lib/products";
 import { useCatalog } from "@/lib/catalog";
+import { searchProducts } from "@/lib/search";
 import ProductModal from "@/components/ProductModal";
 
 export default function CatalogoPage() {
@@ -34,6 +35,7 @@ function CatalogoContent() {
   const [activeConcern, setActiveConcern] = useState<ConcernFilter>("Todos");
   const [sortBy, setSortBy] = useState<"default" | "brand-az" | "brand-za" | "price-asc" | "price-desc">("default");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [search, setSearch] = useState("");
 
   const PAGE_SIZE = 24;
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -49,6 +51,18 @@ function CatalogoContent() {
     if (found) setSelectedProduct(found);
   }, [searchParams, products]);
 
+  // Prefill the search when arriving from "Ver todos los resultados" (?buscar=<texto>)
+  useEffect(() => {
+    const q = searchParams.get("buscar");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (q) setSearch(q);
+  }, [searchParams]);
+
+  const searching = search.trim().length >= 2;
+  const matchIds = searching
+    ? new Set(searchProducts(products, search, Infinity).map((r) => r.product.id))
+    : null;
+
   // Apply the skin type filter when arriving from "Conoce tu Piel" (?tipoPiel=<valor>)
   useEffect(() => {
     const tipoPiel = searchParams.get("tipoPiel");
@@ -59,6 +73,7 @@ function CatalogoContent() {
   }, [searchParams]);
 
   const filtered = products
+    .filter((p) => !matchIds || matchIds.has(p.id))
     .filter((p) => activeCategory === "Todos" || p.category === activeCategory)
     .filter((p) => {
       if (activeTipoPiel === "Todas") return true;
@@ -72,8 +87,8 @@ function CatalogoContent() {
       return p.concern.toLowerCase().includes(activeConcern.toLowerCase());
     })
     .sort((a, b) => {
-      if (sortBy === "brand-az") return a.brand.localeCompare(b.brand);
-      if (sortBy === "brand-za") return b.brand.localeCompare(a.brand);
+      if (sortBy === "brand-az") return (a.brand ?? "").localeCompare(b.brand ?? "");
+      if (sortBy === "brand-za") return (b.brand ?? "").localeCompare(a.brand ?? "");
       if (sortBy === "price-asc") return (a.price ?? 0) - (b.price ?? 0);
       if (sortBy === "price-desc") return (b.price ?? 0) - (a.price ?? 0);
       // Default: products with a photo AND in stock first, then the rest.
@@ -87,7 +102,7 @@ function CatalogoContent() {
   // Reset pagination whenever the visible set changes under the user.
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [activeCategory, activeTipoPiel, activeConcern, sortBy, products.length]);
+  }, [activeCategory, activeTipoPiel, activeConcern, sortBy, products.length, search]);
 
   const visible = filtered.slice(0, visibleCount);
   const hasMore = visibleCount < filtered.length;
@@ -139,6 +154,41 @@ function CatalogoContent() {
               marginBottom: "48px",
             }}
           >
+            {/* Search */}
+            <div
+              className="flex items-center gap-3"
+              style={{
+                borderBottom: "1px solid var(--parchment)",
+                padding: "10px 4px",
+                marginBottom: "28px",
+                maxWidth: "520px",
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--warm-gray)" strokeWidth="1.5" style={{ flexShrink: 0 }}>
+                <circle cx="11" cy="11" r="7" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Buscar por nombre, marca o ingrediente…"
+                aria-label="Buscar productos"
+                className="w-full bg-transparent outline-none"
+                style={{ fontSize: "0.9rem", fontWeight: 300, color: "var(--bark)", letterSpacing: "0.01em" }}
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  aria-label="Limpiar búsqueda"
+                  style={{ color: "var(--warm-gray)", fontSize: "1rem", lineHeight: 1 }}
+                >
+                  ×
+                </button>
+              )}
+            </div>
+
             {/* Top row: filters + sort */}
             <div className="flex items-start justify-between gap-8 flex-col lg:flex-row">
               {/* All filter groups */}

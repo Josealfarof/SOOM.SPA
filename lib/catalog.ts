@@ -8,7 +8,7 @@ const ERP_API =
   process.env.NEXT_PUBLIC_ERP_API ?? "https://erp1.josealfarof96.workers.dev";
 const CATALOG_URL = `${ERP_API}/api/tienda/soom/catalogo`;
 const FETCH_TIMEOUT_MS = 10_000;
-const CACHE_KEY = "soom_catalog_cache_v2";
+const CACHE_KEY = "soom_catalog_cache_v3";
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 // ── API types ────────────────────────────────────────────────────────────
@@ -130,7 +130,7 @@ export function mapApiProduct(p: ApiProduct): Product {
     sku: p.sku,
     erpId: p.id,
     name: p.name,
-    brand: p.brand,
+    brand: p.brand ?? "",
     category: p.category,
     description: p.description ?? "",
     images: p.images ?? [],

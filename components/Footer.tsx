@@ -18,7 +18,7 @@ export default function Footer() {
       { label: "FAQ", href: "#" },
     ],
     Contacto: [
-      { label: "Instagram", href: "https://www.instagram.com/soom.spa/" },
+      { label: "Instagram", href: "https://www.instagram.com/soom.respirabelleza" },
       { label: "Correo", href: "mailto:hola@soom.spa" },
       { label: "WhatsApp", href: "#" },
     ],
@@ -66,7 +66,7 @@ export default function Footer() {
             </p>
             <div className="flex gap-4 mt-8">
               <a
-                href="https://www.instagram.com/soom.spa/"
+                href="https://www.instagram.com/soom.respirabelleza"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center"
