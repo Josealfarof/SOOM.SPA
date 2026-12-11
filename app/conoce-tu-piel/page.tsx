@@ -225,10 +225,10 @@ export default function ConoceTuPielPage() {
 
       <PageHeader
         eyebrow="Diagnóstico de Piel"
+        compact
         title={
           <>
-            ¡Descubre tu
-            <br />
+            ¡Descubre tu{" "}
             <em style={{ fontStyle: "italic", color: "var(--blush)" }}>tipo de piel</em>!
           </>
         }
@@ -237,22 +237,22 @@ export default function ConoceTuPielPage() {
 
       {/* Skin type grid */}
       <main style={{ background: "var(--cream)", minHeight: "50vh" }}>
-        <div style={{ maxWidth: "880px", margin: "0 auto", padding: "70px 40px 110px" }}>
+        <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "32px 24px 80px" }}>
           <p
             style={{
               textAlign: "center",
-              fontSize: "0.65rem",
-              letterSpacing: "0.3em",
+              fontSize: "0.72rem",
+              letterSpacing: "0.25em",
               textTransform: "uppercase",
               color: "var(--rose)",
               fontWeight: 600,
-              marginBottom: "44px",
+              marginBottom: "28px",
             }}
           >
             Tipos de piel y características
           </p>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-12">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-5 gap-y-8">
             {skinTypes.map((type) => (
               <Link
                 key={type.value}
@@ -263,14 +263,14 @@ export default function ConoceTuPielPage() {
                 <div
                   className="relative transition-transform duration-500 group-hover:-translate-y-1"
                   style={{
-                    width: "82%",
-                    maxWidth: "140px",
+                    width: "78%",
+                    maxWidth: "128px",
                     aspectRatio: "1 / 1",
                     borderRadius: "50%",
                     background: "#F6DFDD",
                     border: "1px solid rgba(188,140,116,0.25)",
                     boxShadow: "0 16px 32px rgba(28,25,22,0.08)",
-                    padding: "14px",
+                    padding: "8px",
                   }}
                 >
                   <SkinFace type={type.value} />
@@ -278,9 +278,9 @@ export default function ConoceTuPielPage() {
                 </div>
 
                 <span
-                  className="mt-4"
+                  className="mt-3"
                   style={{
-                    fontSize: "0.78rem",
+                    fontSize: "0.82rem",
                     letterSpacing: "0.14em",
                     textTransform: "uppercase",
                     fontWeight: 700,
@@ -292,11 +292,12 @@ export default function ConoceTuPielPage() {
                 <span
                   className="mt-1.5"
                   style={{
-                    fontSize: "0.72rem",
+                    fontSize: "0.8rem",
                     lineHeight: 1.5,
-                    color: "var(--warm-gray)",
-                    fontWeight: 300,
-                    maxWidth: "150px",
+                    color: "var(--bark)",
+                    opacity: 0.75,
+                    fontWeight: 400,
+                    maxWidth: "170px",
                   }}
                 >
                   {type.description}

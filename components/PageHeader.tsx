@@ -4,15 +4,17 @@ interface Props {
   eyebrow: string;
   title: ReactNode;
   description?: ReactNode;
+  /** Smaller header so the page content shows above the fold. */
+  compact?: boolean;
 }
 
-export default function PageHeader({ eyebrow, title, description }: Props) {
+export default function PageHeader({ eyebrow, title, description, compact = false }: Props) {
   return (
     <header
       style={{
         background: "var(--sage-dark)",
-        paddingTop: "112px",
-        paddingBottom: "44px",
+        paddingTop: compact ? "104px" : "112px",
+        paddingBottom: compact ? "26px" : "44px",
         position: "relative",
         overflow: "hidden",
       }}
@@ -55,7 +57,7 @@ export default function PageHeader({ eyebrow, title, description }: Props) {
           zIndex: 1,
         }}
       >
-        <div className="flex items-center gap-4 mb-4">
+        <div className={`flex items-center gap-4 ${compact ? "mb-2" : "mb-4"}`}>
           <span style={{ width: "32px", height: "1px", background: "var(--blush)", display: "block" }} />
           <span
             style={{
@@ -72,7 +74,7 @@ export default function PageHeader({ eyebrow, title, description }: Props) {
         <h1
           style={{
             fontFamily: "var(--font-display), 'Cormorant Garamond', serif",
-            fontSize: "clamp(32px, 5vw, 58px)",
+            fontSize: compact ? "clamp(28px, 3.2vw, 40px)" : "clamp(32px, 5vw, 58px)",
             fontWeight: 300,
             color: "white",
             lineHeight: 1.08,
@@ -84,11 +86,11 @@ export default function PageHeader({ eyebrow, title, description }: Props) {
         {description && (
           <p
             style={{
-              color: "rgba(255,255,255,0.5)",
-              marginTop: "12px",
-              fontSize: "0.82rem",
+              color: compact ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.5)",
+              marginTop: compact ? "8px" : "12px",
+              fontSize: compact ? "0.88rem" : "0.82rem",
               fontWeight: 300,
-              maxWidth: "440px",
+              maxWidth: compact ? "620px" : "440px",
               lineHeight: 1.65,
             }}
           >
