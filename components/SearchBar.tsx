@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { imgSrc } from "@/lib/products";
 import { useCatalog } from "@/lib/catalog";
@@ -11,6 +12,9 @@ export default function SearchBar() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const dropRef = useRef<HTMLDivElement>(null);
+  // El desplegable se dibuja en <body> para quedar encima de todas las secciones de la página
+  const [pos, setPos] = useState<{ left: number; top: number; width: number } | null>(null);
   const router = useRouter();
   const { products } = useCatalog();
 
@@ -18,13 +22,27 @@ export default function SearchBar() {
 
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+      const t = e.target as Node;
+      if (wrapperRef.current && !wrapperRef.current.contains(t) && !dropRef.current?.contains(t)) {
         setOpen(false);
       }
     };
     document.addEventListener("mousedown", onClickOutside);
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
+
+  const showDrop = open && query.trim().length >= 2;
+
+  useEffect(() => {
+    if (!showDrop) return;
+    const place = () => {
+      const r = wrapperRef.current?.getBoundingClientRect();
+      if (r) setPos({ left: r.left + window.scrollX, top: r.bottom + window.scrollY + 10, width: r.width });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [showDrop]);
 
   const goToProduct = (id: string) => {
     setOpen(false);
@@ -94,15 +112,18 @@ export default function SearchBar() {
         )}
       </form>
 
-      {open && query.trim().length >= 2 && (
+      {showDrop && pos && createPortal(
         <div
-          className="absolute left-0 right-0"
+          ref={dropRef}
           style={{
-            top: "calc(100% + 10px)",
+            position: "absolute",
+            left: pos.left,
+            width: pos.width,
+            top: pos.top,
             background: "var(--cream)",
             border: "1px solid var(--parchment)",
             boxShadow: "0 24px 48px rgba(28, 25, 22, 0.12)",
-            zIndex: 50,
+            zIndex: 45,
             textAlign: "left",
             maxHeight: "420px",
             overflowY: "auto",
@@ -214,7 +235,8 @@ export default function SearchBar() {
               </a>
             </div>
           )}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

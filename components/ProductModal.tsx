@@ -636,6 +636,7 @@ export default function ProductModal({ product, onClose }: Props) {
           <p style={{
             fontSize: "0.875rem", color: "var(--warm-gray)",
             lineHeight: 1.85, fontWeight: 300, marginBottom: "28px",
+            whiteSpace: "pre-line", overflowWrap: "anywhere",
           }}>
             {product.description}
           </p>
