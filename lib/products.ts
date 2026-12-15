@@ -61,6 +61,10 @@ export interface Product {
   stock?: number;
   hasVariants?: boolean;
   variants?: ProductVariant[];
+  /** "Modo de uso" del ERP: un paso por línea (vacío = texto genérico). */
+  usage?: string;
+  /** "Ingredientes clave" del ERP. */
+  ingredients?: string;
 }
 
 const DEFAULT_CATEGORY_ORDER = [

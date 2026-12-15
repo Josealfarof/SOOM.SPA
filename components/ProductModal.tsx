@@ -239,7 +239,13 @@ export default function ProductModal({ product, onClose }: Props) {
   );
   const [added, setAdded] = useState(false);
   const { addItem } = useCart();
-  const howToUse = getHowToUse(product);
+  // "Modo de uso" escrito en el ERP (un paso por línea) reemplaza los pasos genéricos
+  const baseHowToUse = getHowToUse(product);
+  const customSteps = (product.usage ?? "")
+    .split(/\r?\n/)
+    .map((s) => s.replace(/^\s*(\d+\s*[.)\-]|[-•*])\s*/, "").trim())
+    .filter(Boolean);
+  const howToUse = customSteps.length > 0 ? { ...baseHowToUse, steps: customSteps } : baseHowToUse;
   const routineIndex = ROUTINE_STEPS.findIndex((s) => s.key === product.category);
   const caracteristicas = productCaracteristicasBySku[product.sku] ?? [];
 
@@ -640,6 +646,28 @@ export default function ProductModal({ product, onClose }: Props) {
           }}>
             {product.description}
           </p>
+
+          {product.ingredients?.trim() && (
+            <>
+              <Divider />
+              <section style={{ marginBottom: "24px" }}>
+                <h3 style={{
+                  fontSize: "0.6rem", letterSpacing: "0.3em",
+                  textTransform: "uppercase", color: "var(--bark)", fontWeight: 600,
+                  marginBottom: "12px",
+                }}>
+                  Ingredientes clave
+                </h3>
+                <p style={{
+                  fontSize: "0.82rem", color: "var(--bark)",
+                  lineHeight: 1.72, fontWeight: 300, margin: 0,
+                  whiteSpace: "pre-line", overflowWrap: "anywhere",
+                }}>
+                  {product.ingredients.trim()}
+                </p>
+              </section>
+            </>
+          )}
 
           <Divider />
 
